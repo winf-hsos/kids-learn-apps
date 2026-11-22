@@ -312,6 +312,9 @@ button.tile:hover { border-color: var(--accent); }
 .hint { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); border: 2px solid var(--gold); }
 .hint p { margin: 0 0 6px; }
 .hint .src { font-size: 14px; color: var(--ink-soft); }
+.hint p + p:not(.src) { border-top: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent); padding-top: 8px; margin-top: 8px; }
+.world-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.world-foot .btn svg { width: 18px; height: 18px; }
 .zoom { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .85); display: grid; place-items: center; gap: 12px; padding: 16px; grid-template-rows: 1fr auto; }
 .zoom img { max-width: 100%; max-height: 82vh; object-fit: contain; border-radius: 10px; background: #fff; }
 .bd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -2709,7 +2712,8 @@ function worldHtml(t, ti) {
     <div class="world-head"><div class="world-art">${worldArt(t)}</div>
       <div style="min-width:0"><span class="world-num">Welt ${ti + 1}</span><h2>${t.title}</h2><p>${t.sub}</p></div>
       <div class="world-prog">${got}/${max} ${ICON.star().replace('<svg', '<svg style="width:16px;height:16px;display:inline;vertical-align:-2px"')}<small>${worldDone(ti) ? 'komplett' : ''}</small></div></div>
-    <div class="path" style="--cols:${cols};--cols-sm:${colsSm}">${nodes}</div></section>`;
+    <div class="path" style="--cols:${cols};--cols-sm:${colsSm}">${nodes}</div>
+    ${t.learn && t.learn.length && t.levels[0].type !== 'learn' ? `<div class="world-foot"><button class="btn small" data-read="${ti}">${ICON.book} Nachlesen</button></div>` : ''}</section>`;
 }
 
 function bindMain() {
@@ -2722,7 +2726,8 @@ function bindMain() {
   const ex = $('#main [data-act="exam"]'); if (ex) ex.onclick = () => startExam();
   const tr = $('#main [data-act="trainer"]'); if (tr) tr.onclick = () => { Sound.click(); trainerOverview(); };
   $$('#main [data-game]').forEach(b => b.onclick = () => tryGame(b.dataset.game));
-  $$('#main [data-learnall]').forEach(b => b.onclick = () => startLevel(+b.dataset.learnall, 0));
+  $$('#main [data-learnall]').forEach(b => b.onclick = () => openCards(+b.dataset.learnall));
+  $$('#main [data-read]').forEach(b => b.onclick = () => { Sound.click(); readCards(+b.dataset.read); });
 }
 
 // ---------------------------------------------------------------------------
@@ -3123,6 +3128,14 @@ const Narrator = {
 
 function learnCardHtml(c) { return `<div class="learn-card"><h2>${c.h}</h2>${learnBlocks(c, 'card')}</div>`; }
 
+// Learn cards to read up on, outside the star logic: for worlds whose path starts
+// with questions instead of a learn level (for learners who skip reading levels).
+function readCards(t) {
+  run = { t, mode: 'read', lv: { title: 'Nachlesen' }, correct: 0, total: 0, combo: 0, xp: 0 };
+  learnLevel(WORLDS[t].learn, `${WORLDS[t].title}: Nachlesen`);
+}
+const openCards = t => WORLDS[t].levels[0] && WORLDS[t].levels[0].type === 'learn' ? startLevel(t, 0) : readCards(t);
+
 function learnLevel(cards, title) {
   cards = cards || WORLDS[run.t].learn;
   let i = 0;
@@ -3134,7 +3147,12 @@ function learnLevel(cards, title) {
       <div class="dots">${cards.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="nav-row"><button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>Zurück</button><button class="btn ${i === cards.length - 1 ? 'go' : 'primary'}" id="fwd">${i === cards.length - 1 ? 'Verstanden!' : 'Weiter'}</button></div>`);
     bindQuit(); Narrator.bind(cards[i]);
-    const fwd = () => { Sound.click(); if (i < cards.length - 1) { i++; show(); $('#stage').scrollTop = 0; } else { run.correct = 1; run.total = 1; run.xp = 10; finish(1); } };
+    const fwd = () => {
+      Sound.click();
+      if (i < cards.length - 1) { i++; show(); $('#stage').scrollTop = 0; }
+      else if (run.mode === 'read') { closeStage(); render(); }
+      else { run.correct = 1; run.total = 1; run.xp = 10; finish(1); }
+    };
     const back = () => { if (i > 0) { i--; show(); } };
     $('#fwd').onclick = fwd; $('#prev').onclick = back;
     onKey(e => { if (e.key === 'ArrowRight' || e.key === 'Enter') fwd(); if (e.key === 'ArrowLeft') back(); });
@@ -3479,16 +3497,22 @@ Object.assign(BOARD_KINDS, APP.boardKinds || {});
 function mediaHtml(it) {
   return it.img ? `<figure class="qimg"><img src="${it.img}" alt="${esc(it.imgAlt || 'Bild zur Frage')}" data-zoom></figure>` : '';
 }
+// it.hint is one hint ({ x, q, img } or a string) or a list of up to three that
+// the learner opens one after another, from a gentle nudge to nearly the answer.
+const hintList = it => (it.hint ? [].concat(it.hint) : []).map(t => typeof t === 'string' ? { x: t } : t);
 function hintHtml(it) {
-  return it.hint && run.mode !== 'exam' ? `<div class="hint-row"><button class="btn small" id="hintBtn" type="button">${ICON.bulb} Tipp</button><div class="hint" id="hint" hidden></div></div>` : '';
+  const n = hintList(it).length;
+  return n && run.mode !== 'exam' ? `<div class="hint-row"><button class="btn small" id="hintBtn" type="button">${ICON.bulb} Tipp${n > 1 ? ` 1/${n}` : ''}</button><div class="hint" id="hint" hidden></div></div>` : '';
 }
 function bindHint(it) {
   run.hinted = false;
   const b = $('#hintBtn'); if (!b) return;
+  const list = hintList(it); let shown = 0;
   b.onclick = () => {
-    run.hinted = true; b.disabled = true; Sound.click();
-    const h = $('#hint'), t = it.hint;
-    h.innerHTML = `<p>${t.x}</p>${t.q ? `<p class="src">Aus: ${t.q}</p>` : ''}${t.img ? `<img src="${t.img}" alt="Bild zum Tipp" data-zoom>` : ''}`;
+    run.hinted = true; Sound.click();
+    const h = $('#hint'), t = list[shown++];
+    h.insertAdjacentHTML('beforeend', `<p>${t.x}</p>${t.q ? `<p class="src">Aus: ${t.q}</p>` : ''}${t.img ? `<img src="${t.img}" alt="Bild zum Tipp" data-zoom>` : ''}`);
+    if (shown >= list.length) b.disabled = true; else b.innerHTML = `${ICON.bulb} Noch ein Tipp ${shown + 1}/${list.length}`;
     h.hidden = false; h.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 }

@@ -301,6 +301,9 @@ button.tile:hover { border-color: var(--accent); }
 .hint { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); border: 2px solid var(--gold); }
 .hint p { margin: 0 0 6px; }
 .hint .src { font-size: 14px; color: var(--ink-soft); }
+.hint p + p:not(.src) { border-top: 2px dashed color-mix(in srgb, var(--gold) 60%, transparent); padding-top: 8px; margin-top: 8px; }
+.world-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.world-foot .btn svg { width: 18px; height: 18px; }
 .zoom { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .85); display: grid; place-items: center; gap: 12px; padding: 16px; grid-template-rows: 1fr auto; }
 .zoom img { max-width: 100%; max-height: 82vh; object-fit: contain; border-radius: 10px; background: #fff; }
 .bd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }

@@ -94,7 +94,8 @@ function worldHtml(t, ti) {
     <div class="world-head"><div class="world-art">${worldArt(t)}</div>
       <div style="min-width:0"><span class="world-num">Welt ${ti + 1}</span><h2>${t.title}</h2><p>${t.sub}</p></div>
       <div class="world-prog">${got}/${max} ${ICON.star().replace('<svg', '<svg style="width:16px;height:16px;display:inline;vertical-align:-2px"')}<small>${worldDone(ti) ? 'komplett' : ''}</small></div></div>
-    <div class="path" style="--cols:${cols};--cols-sm:${colsSm}">${nodes}</div></section>`;
+    <div class="path" style="--cols:${cols};--cols-sm:${colsSm}">${nodes}</div>
+    ${t.learn && t.learn.length && t.levels[0].type !== 'learn' ? `<div class="world-foot"><button class="btn small" data-read="${ti}">${ICON.book} Nachlesen</button></div>` : ''}</section>`;
 }
 
 function bindMain() {
@@ -107,7 +108,8 @@ function bindMain() {
   const ex = $('#main [data-act="exam"]'); if (ex) ex.onclick = () => startExam();
   const tr = $('#main [data-act="trainer"]'); if (tr) tr.onclick = () => { Sound.click(); trainerOverview(); };
   $$('#main [data-game]').forEach(b => b.onclick = () => tryGame(b.dataset.game));
-  $$('#main [data-learnall]').forEach(b => b.onclick = () => startLevel(+b.dataset.learnall, 0));
+  $$('#main [data-learnall]').forEach(b => b.onclick = () => openCards(+b.dataset.learnall));
+  $$('#main [data-read]').forEach(b => b.onclick = () => { Sound.click(); readCards(+b.dataset.read); });
 }
 
 // ---------------------------------------------------------------------------

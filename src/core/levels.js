@@ -325,6 +325,14 @@ const Narrator = {
 
 function learnCardHtml(c) { return `<div class="learn-card"><h2>${c.h}</h2>${learnBlocks(c, 'card')}</div>`; }
 
+// Learn cards to read up on, outside the star logic: for worlds whose path starts
+// with questions instead of a learn level (for learners who skip reading levels).
+function readCards(t) {
+  run = { t, mode: 'read', lv: { title: 'Nachlesen' }, correct: 0, total: 0, combo: 0, xp: 0 };
+  learnLevel(WORLDS[t].learn, `${WORLDS[t].title}: Nachlesen`);
+}
+const openCards = t => WORLDS[t].levels[0] && WORLDS[t].levels[0].type === 'learn' ? startLevel(t, 0) : readCards(t);
+
 function learnLevel(cards, title) {
   cards = cards || WORLDS[run.t].learn;
   let i = 0;
@@ -336,7 +344,12 @@ function learnLevel(cards, title) {
       <div class="dots">${cards.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="nav-row"><button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>Zurück</button><button class="btn ${i === cards.length - 1 ? 'go' : 'primary'}" id="fwd">${i === cards.length - 1 ? 'Verstanden!' : 'Weiter'}</button></div>`);
     bindQuit(); Narrator.bind(cards[i]);
-    const fwd = () => { Sound.click(); if (i < cards.length - 1) { i++; show(); $('#stage').scrollTop = 0; } else { run.correct = 1; run.total = 1; run.xp = 10; finish(1); } };
+    const fwd = () => {
+      Sound.click();
+      if (i < cards.length - 1) { i++; show(); $('#stage').scrollTop = 0; }
+      else if (run.mode === 'read') { closeStage(); render(); }
+      else { run.correct = 1; run.total = 1; run.xp = 10; finish(1); }
+    };
     const back = () => { if (i > 0) { i--; show(); } };
     $('#fwd').onclick = fwd; $('#prev').onclick = back;
     onKey(e => { if (e.key === 'ArrowRight' || e.key === 'Enter') fwd(); if (e.key === 'ArrowLeft') back(); });

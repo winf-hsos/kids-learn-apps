@@ -133,16 +133,22 @@ Object.assign(BOARD_KINDS, APP.boardKinds || {});
 function mediaHtml(it) {
   return it.img ? `<figure class="qimg"><img src="${it.img}" alt="${esc(it.imgAlt || 'Bild zur Frage')}" data-zoom></figure>` : '';
 }
+// it.hint is one hint ({ x, q, img } or a string) or a list of up to three that
+// the learner opens one after another, from a gentle nudge to nearly the answer.
+const hintList = it => (it.hint ? [].concat(it.hint) : []).map(t => typeof t === 'string' ? { x: t } : t);
 function hintHtml(it) {
-  return it.hint && run.mode !== 'exam' ? `<div class="hint-row"><button class="btn small" id="hintBtn" type="button">${ICON.bulb} Tipp</button><div class="hint" id="hint" hidden></div></div>` : '';
+  const n = hintList(it).length;
+  return n && run.mode !== 'exam' ? `<div class="hint-row"><button class="btn small" id="hintBtn" type="button">${ICON.bulb} Tipp${n > 1 ? ` 1/${n}` : ''}</button><div class="hint" id="hint" hidden></div></div>` : '';
 }
 function bindHint(it) {
   run.hinted = false;
   const b = $('#hintBtn'); if (!b) return;
+  const list = hintList(it); let shown = 0;
   b.onclick = () => {
-    run.hinted = true; b.disabled = true; Sound.click();
-    const h = $('#hint'), t = it.hint;
-    h.innerHTML = `<p>${t.x}</p>${t.q ? `<p class="src">Aus: ${t.q}</p>` : ''}${t.img ? `<img src="${t.img}" alt="Bild zum Tipp" data-zoom>` : ''}`;
+    run.hinted = true; Sound.click();
+    const h = $('#hint'), t = list[shown++];
+    h.insertAdjacentHTML('beforeend', `<p>${t.x}</p>${t.q ? `<p class="src">Aus: ${t.q}</p>` : ''}${t.img ? `<img src="${t.img}" alt="Bild zum Tipp" data-zoom>` : ''}`);
+    if (shown >= list.length) b.disabled = true; else b.innerHTML = `${ICON.bulb} Noch ein Tipp ${shown + 1}/${list.length}`;
     h.hidden = false; h.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 }

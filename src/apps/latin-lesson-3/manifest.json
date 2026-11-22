@@ -1,0 +1,19 @@
+{
+  "id": "latin-lesson-3",
+  "title": "Latein-Arena: Klasse 6 – Lektion 3",
+  "school": "Gymnasium",
+  "subject": "Latein",
+  "grade": "Klasse 6",
+  "about": "Vokabeln aus Lektion 3 von equus bis adiuvare mit der mittleren Spalte, Konjugationen erkennen, Präsens konjugieren und Verbformen übersetzen",
+  "storeKey": "kla:latin-lesson-3",
+  "exam": {
+    "kind": "Vokabeltest",
+    "gender": "m",
+    "date": "2026-11-23",
+    "topics": "Vokabeln aus Lektion 3 von equus bis adiuvare mit mittlerer Spalte, Konjugationen, Präsens und Verbformen übersetzen"
+  },
+  "packs": ["football"],
+  "scripts": ["latin.js", "content.js", "art.js", "app.js"],
+  "fonts": ["Cinzel:wght@700;900", "Alegreya:wght@700;800"],
+  "cover": "img/hero.webp"
+}

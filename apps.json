@@ -104,6 +104,21 @@
   "url": "apps/latin-lesson-2/"
  },
  {
+  "id": "latin-lesson-3",
+  "title": "Latein-Arena: Klasse 6 – Lektion 3",
+  "school": "Gymnasium",
+  "subject": "Latein",
+  "grade": "Klasse 6",
+  "exam": {
+   "kind": "Vokabeltest",
+   "gender": "m",
+   "date": "2026-11-23",
+   "topics": "Vokabeln aus Lektion 3 von equus bis adiuvare mit mittlerer Spalte, Konjugationen, Präsens und Verbformen übersetzen"
+  },
+  "cover": "apps/latin-lesson-3/img/hero.webp",
+  "url": "apps/latin-lesson-3/"
+ },
+ {
   "id": "music-melodies",
   "title": "Musik: Klasse 6 – Noten, Intervalle, Melodien",
   "school": "Gymnasium",
