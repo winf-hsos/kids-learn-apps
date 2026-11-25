@@ -129,9 +129,10 @@ const BOARD_KINDS = {
 // interface: { body(it) -> html, bind(it, ready) -> evaluate() -> [hit, ...], sol(it) -> text }.
 Object.assign(BOARD_KINDS, APP.boardKinds || {});
 
-// Picture to the question; a tap opens it large.
+// Picture to the question: a drawn figure (fig, inline SVG) and/or an image file (img); a tap opens the image large.
 function mediaHtml(it) {
-  return it.img ? `<figure class="qimg"><img src="${it.img}" alt="${esc(it.imgAlt || 'Bild zur Frage')}" data-zoom></figure>` : '';
+  return (it.fig ? `<div class="figure ${it.figClass || ''}">${it.fig}</div>` : '')
+    + (it.img ? `<figure class="qimg"><img src="${it.img}" alt="${esc(it.imgAlt || 'Bild zur Frage')}" data-zoom></figure>` : '');
 }
 // it.hint is one hint ({ x, q, img } or a string) or a list of up to three that
 // the learner opens one after another, from a gentle nudge to nearly the answer.

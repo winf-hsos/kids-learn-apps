@@ -201,7 +201,7 @@ TYPE_ICON.mix = TYPE_ICON.mix || TYPE_ICON.mc;
 
 function mixItem(it, ref) {
   if (!it) return null;
-  return !it.kind || it.kind === 'mc' ? mcFrom(it, ref, { img: it.img, hint: it.hint }) : { ...it, ref };
+  return !it.kind || it.kind === 'mc' ? mcFrom(it, ref, { img: it.img, fig: it.fig, figClass: it.figClass, hint: it.hint }) : { ...it, ref };
 }
 
 function itemFromRef(ref) {

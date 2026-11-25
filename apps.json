@@ -15,6 +15,20 @@
   "url": "apps/ancient-rome/"
  },
  {
+  "id": "biology-flowers",
+  "title": "Blütenwerkstatt: Biologie Klasse 6",
+  "school": "Gymnasium",
+  "subject": "Biologie",
+  "grade": "Klasse 6",
+  "exam": {
+   "kind": "Klassenarbeit",
+   "date": "2026-11-27",
+   "topics": "Aufbau der Blüte, Fortpflanzung, Bestäubung, Funktion der Blütenteile, Fruchttypen und Verbreitung, Blattfarbe im Herbst"
+  },
+  "cover": "apps/biology-flowers/img/hero.webp",
+  "url": "apps/biology-flowers/"
+ },
+ {
   "id": "chemistry-lab",
   "title": "Chemie-Labor",
   "school": "Gymnasium",

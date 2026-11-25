@@ -1,0 +1,21 @@
+/* Flower workshop: a spring look with cherry-blossom pink and leaf green. The shared design lives in core/core.css. */
+:root {
+  --paper: #F6F8EE; --grid: #E3EBD3; --card: #FFFFFF; --ink: #1F2A1C; --ink-soft: #5E6B57; --line: #DCE6CB;
+  --accent: #C2366B; --accent-soft: #FBE1EA; --accent-2: #4E9A33; --gold: #F5C518; --gold-ink: #1F2A1C;
+  --pen: #A12A58; --accent-strong: #C2366B; --go-strong: #3D8A2A; --good: #3D8A2A; --good-soft: #DDF0D2;
+  --hero-pos: 50% 40%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #121810; --grid: #1E2719; --card: #1B2318; --ink: #EEF3E6; --ink-soft: #B3C0A8; --line: #33412B; --accent: #F07AA6; --accent-soft: #4A1E2E; --accent-2: #8BD06A; --gold: #F5C518; --gold-ink: #1F2A1C; --pen: #FF9EC2; --accent-strong: #C2366B; --go-strong: #3D8A2A; }
+}
+:root[data-theme="dark"] { --paper: #121810; --grid: #1E2719; --card: #1B2318; --ink: #EEF3E6; --ink-soft: #B3C0A8; --line: #33412B; --accent: #F07AA6; --accent-soft: #4A1E2E; --accent-2: #8BD06A; --gold: #F5C518; --gold-ink: #1F2A1C; --pen: #FF9EC2; --accent-strong: #C2366B; --go-strong: #3D8A2A; }
+
+/* The flower section is wider than the square default figure and looks like a printed worksheet drawing in both modes */
+.figure.flowerfig { width: min(420px, 100%); aspect-ratio: auto; padding: 8px; border-radius: 16px; background: #FFFDF8; color: #1F2A1C; }
+.figure.flowerfig svg { display: block; width: 100%; height: auto; }
+.flower .hl { stroke: var(--accent); stroke-width: 3.6; }
+.learn-card .figure.flowerfig { margin: 12px auto; }
+
+/* Typed answers here are questions, not single words */
+.type-word { font-size: clamp(19px, 5vw, 24px); line-height: 1.3; }
+.bd-pairs .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; font-size: 14px; }

@@ -2303,7 +2303,7 @@ TYPE_ICON.mix = TYPE_ICON.mix || TYPE_ICON.mc;
 
 function mixItem(it, ref) {
   if (!it) return null;
-  return !it.kind || it.kind === 'mc' ? mcFrom(it, ref, { img: it.img, hint: it.hint }) : { ...it, ref };
+  return !it.kind || it.kind === 'mc' ? mcFrom(it, ref, { img: it.img, fig: it.fig, figClass: it.figClass, hint: it.hint }) : { ...it, ref };
 }
 
 function itemFromRef(ref) {
@@ -2558,7 +2558,6 @@ function quizStep() {
   openStage(`${top}
     ${run.timer && run.mode === 'level' ? '<div class="timer"><i id="tbar"></i></div>' : ''}
     <div class="qtitle">${stepLabel(title)}</div>
-    ${it.fig ? `<div class="figure ${it.figClass || ''}">${it.fig}</div>` : ''}
     ${mediaHtml(it)}
     <div class="question">${it.q}</div>
     <div class="options">${it.o.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('')}</div>
@@ -3206,9 +3205,10 @@ const BOARD_KINDS = {
 // interface: { body(it) -> html, bind(it, ready) -> evaluate() -> [hit, ...], sol(it) -> text }.
 Object.assign(BOARD_KINDS, APP.boardKinds || {});
 
-// Picture to the question; a tap opens it large.
+// Picture to the question: a drawn figure (fig, inline SVG) and/or an image file (img); a tap opens the image large.
 function mediaHtml(it) {
-  return it.img ? `<figure class="qimg"><img src="${it.img}" alt="${esc(it.imgAlt || 'Bild zur Frage')}" data-zoom></figure>` : '';
+  return (it.fig ? `<div class="figure ${it.figClass || ''}">${it.fig}</div>` : '')
+    + (it.img ? `<figure class="qimg"><img src="${it.img}" alt="${esc(it.imgAlt || 'Bild zur Frage')}" data-zoom></figure>` : '');
 }
 // it.hint is one hint ({ x, q, img } or a string) or a list of up to three that
 // the learner opens one after another, from a gentle nudge to nearly the answer.

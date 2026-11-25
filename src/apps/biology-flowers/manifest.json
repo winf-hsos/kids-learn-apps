@@ -1,0 +1,17 @@
+{
+  "id": "biology-flowers",
+  "title": "Blütenwerkstatt: Biologie Klasse 6",
+  "school": "Gymnasium",
+  "subject": "Biologie",
+  "grade": "Klasse 6",
+  "about": "Aufbau der Kirschblüte, Funktion der Blütenteile, Bestäubung, Fortpflanzung, Fruchttypen und Verbreitung sowie die Blattfarbe im Herbst",
+  "storeKey": "kla:biology-flowers",
+  "exam": {
+    "kind": "Klassenarbeit",
+    "date": "2026-11-27",
+    "topics": "Aufbau der Blüte, Fortpflanzung, Bestäubung, Funktion der Blütenteile, Fruchttypen und Verbreitung, Blattfarbe im Herbst"
+  },
+  "packs": ["football"],
+  "scripts": ["art.js", "content.js", "app.js"],
+  "cover": "img/hero.webp"
+}

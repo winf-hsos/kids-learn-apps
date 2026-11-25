@@ -42,7 +42,6 @@ function quizStep() {
   openStage(`${top}
     ${run.timer && run.mode === 'level' ? '<div class="timer"><i id="tbar"></i></div>' : ''}
     <div class="qtitle">${stepLabel(title)}</div>
-    ${it.fig ? `<div class="figure ${it.figClass || ''}">${it.fig}</div>` : ''}
     ${mediaHtml(it)}
     <div class="question">${it.q}</div>
     <div class="options">${it.o.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('')}</div>
