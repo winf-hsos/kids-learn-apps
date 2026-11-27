@@ -194,7 +194,7 @@ function judgeAnswer(text, accept, traps = [], strict = false) {
 // What the learner should have answered, for result lists.
 function itemSolution(it) {
   if (it.kind === 'swipe') return swipeVerdict(it);
-  if (it.kind === 'type') return (t => 'Richtig: ' + t + endDot(t))(it.fields.map(f => f.sol).join(' · '));
+  if (it.kind === 'type') return (t => 'Richtig: ' + t + endDot(t))(it.fields.map(f => it.fields.length > 1 ? `${f.label} ${f.sol}` : f.sol).join(' · '));
   if (BOARD_KINDS[it.kind]) return (t => 'Richtig: ' + t + endDot(t))(BOARD_KINDS[it.kind].sol(it));
   return 'Richtig: ' + it.o[it.a] + endDot(it.o[it.a]);
 }

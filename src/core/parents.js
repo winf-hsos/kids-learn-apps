@@ -71,7 +71,7 @@ function parentsHtml() {
       ${WORLDS.map((t, ti) => `<tr><td>${t.title}</td><td>${t.levels.filter((_, l) => starsOf(ti, l) > 0).length} / ${t.levels.length}</td>
         <td>${t.levels.reduce((s, _, l) => s + starsOf(ti, l), 0)} / ${t.levels.reduce((s, lv) => s + maxStarsOf(lv), 0)}</td><td>${refsByWorld[ti]}</td></tr>`).join('')}</table></div>
     <h2 class="section-title" style="font-size:22px">Was noch nicht sitzt</h2>
-    ${mistakes.length ? `<ol class="plist">${mistakes.map(x => `<li><div>${x.it.kind === 'swipe' ? x.it.t : x.it.q}</div><div class="muted">${itemSolution(x.it)} · ${x.n}× falsch${x.w ? ' · ' + x.w.title : ''}</div></li>`).join('')}</ol>`
+    ${mistakes.length ? `<ol class="plist">${mistakes.map(x => `<li><div>${x.it.kind === 'swipe' ? x.it.t : [x.it.lead, x.it.q].filter(Boolean).join(' ')}</div><div class="muted">${itemSolution(x.it)} · ${x.n}× falsch${x.w ? ' · ' + x.w.title : ''}</div></li>`).join('')}</ol>`
       : '<p class="muted">Die Fehlerkiste ist leer.</p>'}
     <h2 class="section-title" style="font-size:22px">Fortschritt sichern</h2>
     <p class="muted">Der Fortschritt liegt nur in diesem Browser. Mit dem Code oder der Datei lässt er sich auf einem anderen Gerät wiederherstellen.${state.backedUp ? ` Zuletzt gesichert am ${new Date(state.backedUp).toLocaleDateString('de-DE')}.` : ''}</p>

@@ -1,0 +1,63 @@
+/* Math app for year 4: squared paper like a math notebook in royal blue and orange, Lilita One for headings,
+   plus the place value chart, number line, clock, solids and column sums. The shared design lives in core/core.css. */
+:root {
+  --paper: #F5F8FD; --grid: #D7E3F4; --card: #FFFFFF; --ink: #15233F; --ink-soft: #53627E; --line: #D3DCEB;
+  --accent: #1F5FD1; --accent-soft: #E0EAFB; --accent-2: #F08A1C; --pen: #1F5FD1; --accent-strong: #1F5FD1;
+  --gold: #FFC21A; --gold-ink: #15233F;
+  --f-display: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --paper-size: 20px 20px;
+  --stripe: repeating-linear-gradient(-45deg, #1F5FD1 0 8px, #FFFFFF 8px 11px, #F08A1C 11px 19px, #FFFFFF 19px 22px);
+  --hero-pos: 50% 45%;
+  --sd-a: #8EC1F2; --sd-b: #C3DDF7; --sd-c: #5E9FE0; --dot: #F08A1C; --hl: #FFF1D6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1522; --grid: #1B2436; --card: #182132; --ink: #EAF0FA; --ink-soft: #A7B3C9; --line: #2B3750; --accent: #7EA8FF; --accent-soft: #1E2C4C; --accent-2: #FFAE5C; --pen: #9DB9FF; --accent-strong: #2F6BDB; --shadow: 0 2px 0 #070A11, 0 10px 24px -14px rgba(0, 0, 0, .6);
+    --sd-a: #2F5F9C; --sd-b: #3F75B8; --sd-c: #244C80; --dot: #FFAE5C; --hl: #3A2E16;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1522; --grid: #1B2436; --card: #182132; --ink: #EAF0FA; --ink-soft: #A7B3C9; --line: #2B3750; --accent: #7EA8FF; --accent-soft: #1E2C4C; --accent-2: #FFAE5C; --pen: #9DB9FF; --accent-strong: #2F6BDB; --shadow: 0 2px 0 #070A11, 0 10px 24px -14px rgba(0, 0, 0, .6);
+  --sd-a: #2F5F9C; --sd-b: #3F75B8; --sd-c: #244C80; --dot: #FFAE5C; --hl: #3A2E16;
+}
+h1, h2, h3 { letter-spacing: .015em; }
+
+/* Typed tasks are short calculations or questions, not single words */
+.type-word { font-size: clamp(22px, 6vw, 32px); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.type-lead { font-size: 17px; }
+.question .cmpq, .cmpq { font-family: var(--f-display); font-size: clamp(28px, 8vw, 40px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmpq b { display: inline-block; min-width: 1.1em; border: 3px dashed var(--accent); border-radius: 8px; color: var(--accent); line-height: 1.1; text-align: center; }
+.question .cmpq { display: block; margin: 10px 0 4px; text-align: center; font-size: clamp(30px, 9vw, 42px); }
+.question .cmpq b { margin: 0 .15em; }
+.dcard { display: inline-grid; place-items: center; width: 1.7em; height: 2.1em; margin: 2px 3px; border: 2.5px solid currentColor; border-radius: 6px; background: var(--card); font-family: var(--f-display); font-size: 1.05em; box-shadow: 0 2px 0 currentColor; vertical-align: middle; }
+
+/* Drawings: wider than the square default figure */
+.figure.ptfig, .figure.dtfig, .figure.nlfig, .figure.ccfig { width: min(360px, 100%); aspect-ratio: auto; padding: 12px; }
+.figure.ptfig svg, .figure.dtfig svg, .figure.nlfig svg { display: block; width: 100%; height: auto; }
+.figure.ptfig { width: min(300px, 100%); }
+.figure.nlfig { width: min(460px, 100%); padding: 6px 8px; }
+.figure.ckfig { width: min(200px, 56vw); padding: 8px; }
+.figure.sdfig { width: min(200px, 56vw); padding: 12px; }
+.learn-card .figure { margin: 12px auto; }
+.pt-dot { fill: var(--dot); stroke: var(--ink); stroke-width: 1.6; }
+.pt-hl { fill: var(--hl); }
+.pt-digit { fill: var(--accent); font-family: var(--f-display); }
+.nl-flag { fill: var(--accent-2); }
+.ck-h { stroke: var(--ink); }
+.ck-m { stroke: var(--accent); }
+.solid .sd-a { fill: var(--sd-a); }
+.solid .sd-b { fill: var(--sd-b); }
+.solid .sd-c { fill: var(--sd-c); }
+.solid .sd-line, .solid .sd-a.sd-line, .solid .sd-b.sd-line { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; fill-opacity: 1; }
+.solid path.sd-line:not(.sd-a):not(.sd-b), .solid circle.sd-line:not(.sd-a):not(.sd-b) { fill: none; }
+.solid .sd-hid { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 4 3; opacity: .75; }
+.solid .sd-shine { fill: #fff; opacity: .45; }
+.dev .a svg { width: 100%; height: 100%; }
+
+/* Column sums on squared paper */
+.ccalc { display: inline-grid; grid-template-columns: repeat(5, 1.45em); font-family: var(--f-display); font-size: clamp(26px, 7vw, 34px); line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--ink); margin: 0 auto; }
+.figure.ccfig { display: flex; justify-content: center; width: auto; max-width: 100%; padding: 10px 18px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 1.45em 1.45em; }
+.ccalc span { text-align: center; }
+.ccalc i { grid-column: 1 / -1; border-top: 3px solid currentColor; margin: 2px 0; }
+.ccalc .cc-carry { display: contents; }
+.ccalc .cc-carry span { font-size: .5em; line-height: 1.4; color: var(--accent-2); }

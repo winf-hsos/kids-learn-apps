@@ -197,7 +197,7 @@ const Cloud = (() => {
   function wrongOf(answers) {
     return (answers || []).filter(a => !a.ok && !a.write).slice(0, 12).map(a => {
       const it = a.it || {};
-      const q = plain(it.kind === 'swipe' ? it.t : it.q || it.lead || it.prompt);
+      const q = plain(it.kind === 'swipe' ? it.t : [it.lead, it.q].filter(Boolean).join(' ') || it.prompt);
       return a.given ? `${q} (Antwort: ${plain(a.given)})` : q;
     });
   }

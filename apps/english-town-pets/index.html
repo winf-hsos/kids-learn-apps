@@ -1118,7 +1118,7 @@ const Cloud = (() => {
   function wrongOf(answers) {
     return (answers || []).filter(a => !a.ok && !a.write).slice(0, 12).map(a => {
       const it = a.it || {};
-      const q = plain(it.kind === 'swipe' ? it.t : it.q || it.lead || it.prompt);
+      const q = plain(it.kind === 'swipe' ? it.t : [it.lead, it.q].filter(Boolean).join(' ') || it.prompt);
       return a.given ? `${q} (Antwort: ${plain(a.given)})` : q;
     });
   }
@@ -2964,7 +2964,7 @@ function judgeAnswer(text, accept, traps = [], strict = false) {
 // What the learner should have answered, for result lists.
 function itemSolution(it) {
   if (it.kind === 'swipe') return swipeVerdict(it);
-  if (it.kind === 'type') return (t => 'Richtig: ' + t + endDot(t))(it.fields.map(f => f.sol).join(' · '));
+  if (it.kind === 'type') return (t => 'Richtig: ' + t + endDot(t))(it.fields.map(f => it.fields.length > 1 ? `${f.label} ${f.sol}` : f.sol).join(' · '));
   if (BOARD_KINDS[it.kind]) return (t => 'Richtig: ' + t + endDot(t))(BOARD_KINDS[it.kind].sol(it));
   return 'Richtig: ' + it.o[it.a] + endDot(it.o[it.a]);
 }
@@ -3583,7 +3583,7 @@ async function examResult() {
     <div class="rewards"><div class="reward">+${xp} XP</div>${+grade <= 2 ? `<div class="reward">${ICON.ticket}+2</div>` : ''}</div>
     <div class="actions"><button class="btn primary" id="toMap">Zum Lernpfad</button><button class="btn" id="again">Neue Probe</button></div>
     ${wrong.length ? `<h2 class="section-title" style="text-align:left">Das solltest du dir nochmal anschauen</h2>
-      <div class="options" style="text-align:left">${wrong.map(a => `<div class="opt" style="display:block;cursor:default"><b>${a.it.kind === 'swipe' ? a.it.t : a.it.q}</b><br>
+      <div class="options" style="text-align:left">${wrong.map(a => `<div class="opt" style="display:block;cursor:default"><b>${a.it.kind === 'swipe' ? a.it.t : (a.it.lead ? a.it.lead + ' ' : '') + a.it.q}</b><br>
       <span class="muted">${a.given ? `Deine Antwort: ${esc(a.given)}. ` : ''}${itemSolution(a.it)} ${a.it.x || ''}</span></div>`).join('')}</div>
       <p class="muted">Diese Fragen liegen jetzt in deiner Fehlerkiste.</p>` : ''}
   </div>`);
@@ -3901,7 +3901,7 @@ function parentsHtml() {
       ${WORLDS.map((t, ti) => `<tr><td>${t.title}</td><td>${t.levels.filter((_, l) => starsOf(ti, l) > 0).length} / ${t.levels.length}</td>
         <td>${t.levels.reduce((s, _, l) => s + starsOf(ti, l), 0)} / ${t.levels.reduce((s, lv) => s + maxStarsOf(lv), 0)}</td><td>${refsByWorld[ti]}</td></tr>`).join('')}</table></div>
     <h2 class="section-title" style="font-size:22px">Was noch nicht sitzt</h2>
-    ${mistakes.length ? `<ol class="plist">${mistakes.map(x => `<li><div>${x.it.kind === 'swipe' ? x.it.t : x.it.q}</div><div class="muted">${itemSolution(x.it)} · ${x.n}× falsch${x.w ? ' · ' + x.w.title : ''}</div></li>`).join('')}</ol>`
+    ${mistakes.length ? `<ol class="plist">${mistakes.map(x => `<li><div>${x.it.kind === 'swipe' ? x.it.t : [x.it.lead, x.it.q].filter(Boolean).join(' ')}</div><div class="muted">${itemSolution(x.it)} · ${x.n}× falsch${x.w ? ' · ' + x.w.title : ''}</div></li>`).join('')}</ol>`
       : '<p class="muted">Die Fehlerkiste ist leer.</p>'}
     <h2 class="section-title" style="font-size:22px">Fortschritt sichern</h2>
     <p class="muted">Der Fortschritt liegt nur in diesem Browser. Mit dem Code oder der Datei lässt er sich auf einem anderen Gerät wiederherstellen.${state.backedUp ? ` Zuletzt gesichert am ${new Date(state.backedUp).toLocaleDateString('de-DE')}.` : ''}</p>
