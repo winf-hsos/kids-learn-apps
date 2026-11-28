@@ -1,0 +1,92 @@
+/* Math for class 6: squared paper in deep teal with a coral angle arc and a gold fraction bar, Bricolage
+   Grotesque for headings. Fractions are stacked like in the exercise book. The shared design lives in core/core.css. */
+:root {
+  --paper: #F3F8F6; --grid: #D5E7E1; --card: #FFFFFF; --ink: #10302A; --ink-soft: #4F6A63; --line: #CFE0DA;
+  --accent: #0E6B5C; --accent-soft: #DDF0EA; --accent-2: #FF6B3D; --pen: #0E6B5C; --accent-strong: #0E6B5C;
+  --gold: #FFC53D; --gold-ink: #10302A; --hl: #FFF0C8;
+  --f-display: 'Bricolage Grotesque', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --paper-size: 20px 20px;
+  --stripe: repeating-linear-gradient(-45deg, #0E6B5C 0 8px, #FFFFFF 8px 11px, #FF6B3D 11px 19px, #FFFFFF 19px 22px);
+  --hero-pos: 50% 45%;
+  --g-fill: #E9F6F2; --pr-body: rgba(196, 232, 222, .55);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0D1614; --grid: #17241F; --card: #15211E; --ink: #E7F3EF; --ink-soft: #A2BBB4; --line: #26372F; --accent: #5FD0B6; --accent-soft: #173A32; --accent-2: #FF8F6B; --pen: #6FDCC2; --accent-strong: #138571; --hl: #4A3A12;
+    --shadow: 0 2px 0 #050908, 0 10px 24px -14px rgba(0, 0, 0, .6);
+    --g-fill: #183A32; --pr-body: rgba(40, 90, 78, .45);
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0D1614; --grid: #17241F; --card: #15211E; --ink: #E7F3EF; --ink-soft: #A2BBB4; --line: #26372F; --accent: #5FD0B6; --accent-soft: #173A32; --accent-2: #FF8F6B; --pen: #6FDCC2; --accent-strong: #138571; --hl: #4A3A12;
+  --shadow: 0 2px 0 #050908, 0 10px 24px -14px rgba(0, 0, 0, .6);
+  --g-fill: #183A32; --pr-body: rgba(40, 90, 78, .45);
+}
+h1, h2, h3 { letter-spacing: -.005em; }
+
+/* Stacked fractions and mixed numbers, also inside options, goals and result lists */
+.fr { display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; margin: 0 .08em; font-size: .86em; line-height: 1.08; text-align: center; font-variant-numeric: tabular-nums; }
+.fr i { font-style: normal; padding: 0 .18em; }
+.fr i:first-child { border-bottom: .11em solid currentColor; padding-bottom: .04em; }
+.fr i:last-child { padding-top: .06em; }
+.mx { white-space: nowrap; }
+.fx { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.question .fx, .sw-card .fx { font-size: 1.12em; }
+.opt .fr, .scorer-goal .fr { font-size: .9em; }
+.gap { display: inline-block; min-width: 1.2em; border: 2.5px dashed var(--accent-2); border-radius: 6px; color: var(--accent-2); text-align: center; }
+
+/* Fraction task: expression = [whole] [numerator / denominator] [unit] */
+.fq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin: 14px 0 8px; font-family: var(--f-display); font-size: clamp(30px, 8.5vw, 42px); font-weight: 600; }
+.fq .eq { color: var(--ink-soft); }
+.fin { display: inline-flex; align-items: center; gap: 8px; }
+.fin input { width: 2.6em; height: 1.45em; padding: 0; border: 2.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: .78em; text-align: center; font-variant-numeric: tabular-nums; }
+.fin input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fin-w { height: 2.1em !important; }
+.fin-f { display: inline-flex; flex-direction: column; gap: 4px; }
+.fin-f input:first-child { position: relative; }
+.fin-f::before { content: ''; order: 1; height: 3px; border-radius: 2px; background: var(--ink); }
+.fin-f input:last-child { order: 2; }
+.fin input.right { border-color: var(--good); background: var(--good-soft); }
+.fin input.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.fin-u { font-size: .62em; color: var(--ink-soft); }
+.fin-help { margin: 4px 0 0; text-align: center; font-size: 13px; }
+
+/* Drawings */
+.figure.gfig { width: min(260px, 72vw); aspect-ratio: auto; padding: 10px; }
+.figure.gfig.wide { width: min(340px, 100%); }
+.figure.gfig.small { width: min(180px, 52vw); }
+.figure.gfig svg { display: block; width: 100%; height: auto; }
+.geo .g-leg { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.geo .g-arc { stroke: var(--accent-2); stroke-width: 3; }
+.geo .g-dot { fill: var(--accent-2); }
+.geo .g-vertex { fill: var(--ink); }
+.geo .g-lab { fill: var(--accent-2); font: 700 17px var(--f-display); }
+.geo .g-lab.soft { fill: var(--ink-soft); }
+.geo .g-val { fill: var(--accent); font: 700 15px var(--f-display); }
+.geo .g-val.small { font-size: 12px; }
+.geo .g-small { fill: var(--ink-soft); font: 600 12px system-ui, sans-serif; }
+.geo .g-tri { fill: var(--g-fill); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.geo .g-tick { stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+.prot .pr-body { fill: var(--pr-body); stroke: var(--accent); stroke-width: 1.6; }
+.prot .pr-tick { stroke: var(--accent); stroke-width: 1.2; fill: none; }
+.prot .pr-o { fill: var(--ink); font: 700 9px system-ui, sans-serif; }
+.prot .pr-i { fill: var(--ink-soft); font: 500 8px system-ui, sans-serif; }
+.prot .pr-leg { stroke: var(--accent-2); stroke-width: 2.6; }
+.clk .ck-face { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.clk .ck-mark { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.clk .ck-h { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.clk .ck-m { stroke: var(--accent-2); stroke-width: 3.4; stroke-linecap: round; }
+.learn-card .figure { margin: 12px auto; }
+
+.node .lbl { hyphens: auto; }
+.src { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; vertical-align: middle; }
+
+/* Number walls and magic squares from the workbook */
+.wall { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 14px auto 4px; font-family: var(--f-display); font-size: 16px; font-weight: 600; }
+.wall > div { display: flex; gap: 4px; }
+.wall > div > span { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 52px; height: 46px; padding: 0; border: 2px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.wall > div > span.empty { background: transparent; border-style: dashed; }
+.wall > div > span.ask { border-color: var(--accent-2); background: var(--hl); color: var(--accent-2); font-size: 20px; font-weight: 800; }
+.wall.magic { gap: 0; }
+.wall.magic > div { gap: 0; }
+.wall.magic > div > span { width: 60px; height: 54px; margin: -1px 0 0 -1px; border-radius: 0; }

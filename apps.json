@@ -148,6 +148,21 @@
   "url": "apps/latin-lesson-3/"
  },
  {
+  "id": "math-angles-fractions",
+  "title": "Mathe: Klasse 6 – Winkel, Dreiecke & Brüche",
+  "school": "Gymnasium",
+  "subject": "Mathe",
+  "grade": "Klasse 6",
+  "exam": {
+   "kind": "Mathearbeit",
+   "gender": "f",
+   "date": "2026-12-02",
+   "topics": "Winkel (2.3), Winkelgrößen schätzen und messen (2.4), besondere Dreiecke (2.5), Brüche addieren und subtrahieren (3.1, 3.2), Brüche multiplizieren (3.3, eventuell 3.4)"
+  },
+  "cover": "apps/math-angles-fractions/img/hero.webp",
+  "url": "apps/math-angles-fractions/"
+ },
+ {
   "id": "math-numbers-10000",
   "title": "Mathe: Klasse 4 – Zahlen bis 10 000, Zeit & Körper",
   "school": "Grundschule",

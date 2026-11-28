@@ -1,0 +1,19 @@
+{
+  "id": "math-angles-fractions",
+  "title": "Mathe: Klasse 6 – Winkel, Dreiecke & Brüche",
+  "school": "Gymnasium",
+  "subject": "Mathe",
+  "grade": "Klasse 6",
+  "about": "Winkeltypen, Winkel schätzen und am Geodreieck messen, besondere Dreiecke, Brüche addieren und subtrahieren, gemischte Zahlen und Brüche multiplizieren",
+  "storeKey": "kla:math-angles-fractions",
+  "exam": {
+    "kind": "Mathearbeit",
+    "gender": "f",
+    "date": "2026-12-02",
+    "topics": "Winkel (2.3), Winkelgrößen schätzen und messen (2.4), besondere Dreiecke (2.5), Brüche addieren und subtrahieren (3.1, 3.2), Brüche multiplizieren (3.3, eventuell 3.4)"
+  },
+  "packs": ["football"],
+  "scripts": ["frac.js", "geo.js", "content.js", "app.js"],
+  "fonts": ["Bricolage Grotesque:wght@600;800"],
+  "cover": "img/hero.webp"
+}
