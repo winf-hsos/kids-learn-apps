@@ -1,0 +1,19 @@
+{
+  "id": "german-word-classes",
+  "title": "Deutsch: Klasse 6 – Wortarten, Zeitformen & Rechtschreibung",
+  "school": "Gymnasium",
+  "subject": "Deutsch",
+  "grade": "Klasse 6",
+  "about": "Alle Wortarten von Nomen bis Adverb, Konjugation und die Bildung aller Zeitformen bis Futur II, dazu Nominalisierung und Rechtschreibstrategien für das Diktat",
+  "storeKey": "kla:german-word-classes",
+  "exam": {
+    "kind": "Klassenarbeit",
+    "gender": "f",
+    "date": "2026-12-03",
+    "topics": "Wortarten (Nomen, Adjektive, Pronomen, Präpositionen, Konjunktionen, Adverbien), Zeitenbildung von Präsens bis Futur II, Rechtschreibung mit Nominalisierung (Diktat)"
+  },
+  "packs": ["football"],
+  "scripts": ["grammar.js", "content.js", "app.js"],
+  "fonts": ["Zilla Slab:wght@600;700"],
+  "cover": "img/hero.webp"
+}

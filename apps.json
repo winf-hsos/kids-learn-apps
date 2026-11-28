@@ -103,6 +103,21 @@
   "url": "apps/english-unit-1-story/"
  },
  {
+  "id": "german-word-classes",
+  "title": "Deutsch: Klasse 6 – Wortarten, Zeitformen & Rechtschreibung",
+  "school": "Gymnasium",
+  "subject": "Deutsch",
+  "grade": "Klasse 6",
+  "exam": {
+   "kind": "Klassenarbeit",
+   "gender": "f",
+   "date": "2026-12-03",
+   "topics": "Wortarten (Nomen, Adjektive, Pronomen, Präpositionen, Konjunktionen, Adverbien), Zeitenbildung von Präsens bis Futur II, Rechtschreibung mit Nominalisierung (Diktat)"
+  },
+  "cover": "apps/german-word-classes/img/hero.webp",
+  "url": "apps/german-word-classes/"
+ },
+ {
   "id": "latin-lesson-2",
   "title": "Latein-Arena: Klasse 6 – Lektion 2",
   "school": "Gymnasium",

@@ -73,8 +73,14 @@ function homeHtml() {
   </div>
   ${checklistHtml()}
   ${trainerTileHtml()}
-  ${WORLDS.map((t, ti) => worldHtml(t, ti)).join('')}
+  ${WORLDS.map((t, ti) => partHtml(ti) + worldHtml(t, ti)).join('')}
   ${GAMES.length ? `<p class="muted" style="text-align:center;margin-top:30px;font-size:14px">Je ${STARS_PER_TICKET} neue Sterne geben ein Spiel-Ticket für die Arcade. Ab ${GAMES[0].stars} Sternen wartet das erste Spiel.</p>` : ''}`;
+}
+
+// Optional parts: a world with `part` opens a new section of the learning path (e.g. "Teil 2 · Verben").
+function partHtml(ti) {
+  const p = WORLDS[ti].part;
+  return p && (ti === 0 || WORLDS[ti - 1].part !== p) ? `<h2 class="part-head">${p}</h2>` : '';
 }
 
 function worldHtml(t, ti) {

@@ -173,6 +173,8 @@ button.tile:hover { border-color: var(--accent); }
 .trainer-chip svg { width: 18px; height: 18px; }
 
 .world { margin-top: 30px; }
+.part-head { margin: 44px 0 -8px; padding-bottom: 6px; border-bottom: 3px solid var(--ink); font-size: clamp(22px, 5vw, 28px); }
+.part-head.small { margin: 22px 0 8px; font-size: 18px; border-bottom-width: 2px; }
 .world-head { display: flex; align-items: center; gap: 14px; }
 .world-art { width: 64px; height: 64px; flex: none; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 6px; color: var(--ink); box-shadow: var(--shadow); }
 .world-art:has(.wimg) { width: 76px; height: 76px; padding: 0; overflow: hidden; }
@@ -2717,8 +2719,14 @@ function homeHtml() {
   </div>
   ${checklistHtml()}
   ${trainerTileHtml()}
-  ${WORLDS.map((t, ti) => worldHtml(t, ti)).join('')}
+  ${WORLDS.map((t, ti) => partHtml(ti) + worldHtml(t, ti)).join('')}
   ${GAMES.length ? `<p class="muted" style="text-align:center;margin-top:30px;font-size:14px">Je ${STARS_PER_TICKET} neue Sterne geben ein Spiel-Ticket für die Arcade. Ab ${GAMES[0].stars} Sternen wartet das erste Spiel.</p>` : ''}`;
+}
+
+// Optional parts: a world with `part` opens a new section of the learning path (e.g. "Teil 2 · Verben").
+function partHtml(ti) {
+  const p = WORLDS[ti].part;
+  return p && (ti === 0 || WORLDS[ti - 1].part !== p) ? `<h2 class="part-head">${p}</h2>` : '';
 }
 
 function worldHtml(t, ti) {
@@ -3837,7 +3845,7 @@ document.addEventListener('click', e => {
 function cheatHtml() {
   const when = examDay && EXAM && daysUntil(EXAM.date) >= 0 ? `für ${examDay}` : 'aus allen Welten';
   return `<h2 class="section-title">Spickzettel</h2><p class="lead">Alles Wichtige ${when} auf einen Blick. Am Abend vorher einmal durchlesen, am Morgen nochmal.</p>
-  <div class="cheat">${WORLDS.map((t, ti) => `<details ${ti === 0 ? 'open' : ''}><summary><span class="sa">${worldArt(t)}</span>${t.title}</summary>
+  <div class="cheat">${WORLDS.map((t, ti) => `${partHtml(ti).replace('part-head', 'part-head small')}<details ${ti === 0 ? 'open' : ''}><summary><span class="sa">${worldArt(t)}</span>${t.title}</summary>
     <div class="cbody">${t.learn.map(c => `<div><h4>${c.h}</h4>${learnBlocks(c, 'cheat')}</div>`).join('')}<div><button class="btn small primary" data-learnall="${ti}">Als Lernkarten ansehen</button></div></div></details>`).join('')}</div>`;
 }
 

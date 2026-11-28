@@ -1,0 +1,45 @@
+/* German workshop: a ruled exercise book in ink blue with a red correction pen and a yellow highlighter,
+   Zilla Slab for headings like a school book. The shared design lives in core/core.css. */
+:root {
+  --paper: #FBF8F1; --grid: #E4E9F3; --card: #FFFFFF; --ink: #17223B; --ink-soft: #56607A; --line: #DAD9D0;
+  --accent: #24407A; --accent-soft: #E2E8F5; --accent-2: #D8343B; --pen: #D8343B; --accent-strong: #24407A;
+  --gold: #FFD43B; --gold-ink: #17223B; --hl: #FFE779;
+  --f-display: 'Zilla Slab', Georgia, serif;
+  --paper-pattern: repeating-linear-gradient(transparent 0 27px, var(--grid) 27px 28px);
+  --stripe: repeating-linear-gradient(-45deg, #24407A 0 8px, #FFFFFF 8px 11px, #D8343B 11px 19px, #FFFFFF 19px 22px);
+  --hero-pos: 50% 45%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12151D; --grid: #1D2230; --card: #1A1F2B; --ink: #ECEFF6; --ink-soft: #A9B1C4; --line: #2C3345; --accent: #8FB0F2; --accent-soft: #23304D; --accent-2: #FF7A7F; --pen: #FF8A8F; --accent-strong: #2F55A3; --hl: #5C4D12;
+    --shadow: 0 2px 0 #06080C, 0 10px 24px -14px rgba(0, 0, 0, .6);
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12151D; --grid: #1D2230; --card: #1A1F2B; --ink: #ECEFF6; --ink-soft: #A9B1C4; --line: #2C3345; --accent: #8FB0F2; --accent-soft: #23304D; --accent-2: #FF7A7F; --pen: #FF8A8F; --accent-strong: #2F55A3; --hl: #5C4D12;
+  --shadow: 0 2px 0 #06080C, 0 10px 24px -14px rgba(0, 0, 0, .6);
+}
+h1, h2, h3 { letter-spacing: .005em; }
+
+/* Example sentences and verb forms */
+.question .sent, .type-word .sent { display: block; margin-top: 10px; font-size: 1.08em; font-weight: 400; line-height: 1.45; }
+.question mark, .type-word mark { background: var(--hl); color: inherit; padding: 0 .18em; border-radius: 4px; box-shadow: inset 0 -2px 0 var(--accent-2); }
+.vf { color: var(--accent); white-space: nowrap; }
+.type-word { font-size: clamp(19px, 5vw, 24px); line-height: 1.35; }
+.type-lead { font-size: 17px; }
+
+/* Tap the words in a sentence */
+.tap-sent { font-size: clamp(19px, 5vw, 23px); line-height: 2.15; margin: 4px 0 6px; }
+.tapw { font: inherit; color: inherit; background: none; border: 2px solid transparent; border-bottom: 2px dashed var(--line); border-radius: 8px; padding: 0 .2em; margin: 0 -.05em; cursor: pointer; }
+.tapw:hover { border-color: var(--accent-soft); }
+.tapw.on { background: var(--hl); border-color: var(--accent-2); }
+.tapw.right { background: var(--good-soft); border-color: var(--good); }
+.tapw.wrong { background: var(--bad-soft); border-color: var(--bad); text-decoration: line-through; }
+.tapw.missed { border: 2px dashed var(--good); }
+.tapw:disabled { cursor: default; }
+.tap-sent .tail { margin-left: -.22em; }
+
+/* Learning path: parts like chapters in the exercise book */
+.part-head { color: var(--accent); border-bottom-color: var(--accent-2); }
+/* Long German compound words in the level labels break at syllables, not anywhere */
+.node .lbl { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
