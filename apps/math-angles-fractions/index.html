@@ -683,9 +683,9 @@ h1, h2, h3 { letter-spacing: -.005em; }
 .opt .fr, .scorer-goal .fr { font-size: .9em; }
 .gap { display: inline-block; min-width: 1.2em; border: 2.5px dashed var(--accent-2); border-radius: 6px; color: var(--accent-2); text-align: center; }
 
-/* Fraction task: expression = [whole] [numerator / denominator] [unit] */
-.fq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin: 14px 0 8px; font-family: var(--f-display); font-size: clamp(30px, 8.5vw, 42px); font-weight: 600; }
-.fq .eq { color: var(--ink-soft); }
+/* Fraction task: expression = [whole] [numerator / denominator] [unit]. Not `.fq`, which core uses for the quiz game card. */
+.frac-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin: 14px 0 8px; font-family: var(--f-display); font-size: clamp(30px, 8.5vw, 42px); font-weight: 600; }
+.frac-q .eq { color: var(--ink-soft); }
 .fin { display: inline-flex; align-items: center; gap: 8px; }
 .fin input { width: 2.6em; height: 1.45em; padding: 0; border: 2.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: .78em; text-align: center; font-variant-numeric: tabular-nums; }
 .fin input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -1505,7 +1505,7 @@ function judgeFrac(it, inp) {
 }
 const FRAC_BOARD = {
   frac: {
-    body: it => `<div class="fq">${it.e}${it.e ? ' <span class="eq">=</span>' : ''}
+    body: it => `<div class="frac-q">${it.e}${it.e ? ' <span class="eq">=</span>' : ''}
       <span class="fin">${it.form === 'exact' || it.form === 'improper' || it.noWhole ? '' : '<input id="fiW" class="fin-w" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="ganze Zahl">'}
       <span class="fin-f"><input id="fiN" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Zähler"><input id="fiD" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Nenner"></span>${it.unit ? `<span class="fin-u">${it.unit}</span>` : ''}</span></div>
       ${it.form === 'exact' || it.form === 'improper' || it.noWhole ? '' : '<p class="muted fin-help">Gemischte Zahl: die Ganzen ins linke Kästchen. Ganze Zahl: nur das linke Kästchen.</p>'}`,

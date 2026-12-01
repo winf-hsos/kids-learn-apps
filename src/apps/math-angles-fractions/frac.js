@@ -64,7 +64,7 @@ function judgeFrac(it, inp) {
 }
 const FRAC_BOARD = {
   frac: {
-    body: it => `<div class="fq">${it.e}${it.e ? ' <span class="eq">=</span>' : ''}
+    body: it => `<div class="frac-q">${it.e}${it.e ? ' <span class="eq">=</span>' : ''}
       <span class="fin">${it.form === 'exact' || it.form === 'improper' || it.noWhole ? '' : '<input id="fiW" class="fin-w" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="ganze Zahl">'}
       <span class="fin-f"><input id="fiN" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Zähler"><input id="fiD" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Nenner"></span>${it.unit ? `<span class="fin-u">${it.unit}</span>` : ''}</span></div>
       ${it.form === 'exact' || it.form === 'improper' || it.noWhole ? '' : '<p class="muted fin-help">Gemischte Zahl: die Ganzen ins linke Kästchen. Ganze Zahl: nur das linke Kästchen.</p>'}`,
