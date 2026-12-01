@@ -36,7 +36,7 @@ h1, h2, h3 { letter-spacing: -.005em; }
 .gap { display: inline-block; min-width: 1.2em; border: 2.5px dashed var(--accent-2); border-radius: 6px; color: var(--accent-2); text-align: center; }
 
 /* Fraction task: expression = [whole] [numerator / denominator] [unit]. Not `.fq`, which core uses for the quiz game card. */
-.frac-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin: 14px 0 8px; font-family: var(--f-display); font-size: clamp(30px, 8.5vw, 42px); font-weight: 600; }
+.frac-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px 12px; margin: 14px 0 8px; font-family: var(--f-display); font-size: clamp(30px, 8.5vw, 42px); font-weight: 600; }
 .frac-q .eq { color: var(--ink-soft); }
 .fin { display: inline-flex; align-items: center; gap: 8px; }
 .fin input { width: 2.6em; height: 1.45em; padding: 0; border: 2.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: .78em; text-align: center; font-variant-numeric: tabular-nums; }
@@ -49,7 +49,7 @@ h1, h2, h3 { letter-spacing: -.005em; }
 .fin input.right { border-color: var(--good); background: var(--good-soft); }
 .fin input.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .fin-u { font-size: .62em; color: var(--ink-soft); }
-.fin-help { margin: 4px 0 0; text-align: center; font-size: 13px; }
+.fin-help { margin: 4px 0 0; font-size: 13px; }
 
 /* Drawings */
 .figure.gfig { width: min(260px, 72vw); aspect-ratio: auto; padding: 10px; }

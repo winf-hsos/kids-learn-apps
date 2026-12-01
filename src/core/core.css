@@ -299,6 +299,8 @@ button.tile:hover { border-color: var(--accent); }
 .qimg { margin: 6px 0 14px; }
 .qimg img, .hint img { display: block; max-width: 100%; max-height: 300px; margin: 0 auto; border-radius: 14px; border: 3px solid var(--ink); background: #fff; cursor: zoom-in; }
 .hint-row { margin: 14px 0 4px; }
+/* The buttons carry a 4px drop shadow, so the check row needs clear air below the hint button. */
+.hint-row + .type-btns { margin-top: 18px; }
 .hint-row .btn svg { width: 20px; height: 20px; }
 .hint { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--gold) 22%, var(--card)); border: 2px solid var(--gold); }
 .hint p { margin: 0 0 6px; }
