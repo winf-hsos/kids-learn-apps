@@ -34,7 +34,7 @@ const APP = {
   trivia: FOOTBALL,
   games: [
     { id: 'scorer', stars: 3, name: 'Mathe-Torjäger', desc: 'Schieß in das Tor mit der richtigen Antwort. 10 Schüsse, ganz ohne Ticket.' },
-    { id: 'runner', stars: 5 }, { id: 'penalty', stars: 12 }, { id: 'proquiz', stars: 16 }, { id: 'kickups', stars: 20 },
+    { id: 'runner', stars: 5 }, { id: 'jet', stars: 10 }, { id: 'penalty', stars: 12 }, { id: 'proquiz', stars: 16 }, { id: 'kickups', stars: 20 },
     { id: 'keeper', stars: 26 }, { id: 'slalom', stars: 32 }, { id: 'blitz', stars: 40 },
   ],
   ranks: [

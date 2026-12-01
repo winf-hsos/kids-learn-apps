@@ -43,6 +43,11 @@ const GAME_DEFS = {
     record: v => `Rekord: ${v} richtig`, badge: { id: 'blitz20', name: 'Blitzmerker', desc: '20 richtige Antworten im Fußball-Blitz' },
     play: (area, hud) => blitzGame(area, hud),
   },
+  jet: {
+    name: 'Himmelsjäger', desc: '3D-Luftkampf aus dem Cockpit: Hol die KI-Drohnen mit Bordkanone und Raketen vom Himmel. Jede Welle wird schwerer.',
+    record: v => `Rekord: ${v} Punkte`, badge: { id: 'jetace', name: 'Fliegerass', desc: '5 Drohnen in einem Flug abgeschossen' },
+    play: (area, hud) => jetGame(area, hud),
+  },
   // Free to play, because every shot is a question from the app's own levels.
   scorer: {
     name: 'Wissens-Torjäger', desc: 'Schieß in das Tor mit der richtigen Antwort. 10 Schüsse, ganz ohne Ticket.', free: true,
@@ -53,6 +58,12 @@ const GAME_DEFS = {
 
 function gameThumb(id) {
   const thumbs = {
+    jet: svg(`<defs><linearGradient id="jtSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6DB5"/><stop offset="1" stop-color="#9EBED6"/></linearGradient></defs>
+      <rect width="200" height="100" fill="url(#jtSky)"/><path d="M0 70 L200 58 V100 H0Z" fill="#6FAE4F"/><path d="M0 84 L200 74 V100 H0Z" fill="#5E9E46"/>
+      <ellipse cx="46" cy="30" rx="20" ry="7" fill="#fff" opacity=".85"/><ellipse cx="150" cy="22" rx="16" ry="6" fill="#fff" opacity=".8"/>
+      <path d="M118 44 L134 40 L150 44 L134 47 Z M126 43 L134 33 L138 43 M131 45 L134 52 L137 45" fill="#D7263D" stroke="#7A1020" stroke-width="1"/>
+      <g fill="none" stroke="#7CFF9A" stroke-width="2"><circle cx="100" cy="50" r="9"/><path d="M84 50 H92 M108 50 H116 M100 34 V42"/><rect x="124" y="32" width="20" height="20"/></g>
+      <path d="M0 0 H22 L0 40 Z M200 0 H178 L200 40 Z M0 92 H200 V100 H0 Z" fill="#151A24"/>`, '0 0 200 100'),
     runner: svg(`<rect width="200" height="100" fill="#1B2A55"/><rect y="78" width="200" height="22" fill="#2E3F73"/><circle cx="170" cy="20" r="8" fill="#FFD27A"/>
       <path d="M120 78 C128 64 130 56 126 46 C134 54 138 64 132 78 Z" fill="#FF8A1F"/><circle cx="60" cy="44" r="8" fill="#FFD6B0"/><rect x="53" y="40" width="14" height="5" rx="2" fill="#7FD3FF"/><rect x="54" y="52" width="12" height="16" rx="3" fill="#fff"/><path d="M56 68 l-4 10 M64 68 l5 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`, '0 0 200 100'),
     legion: svg(`<defs><linearGradient id="lgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24184F"/><stop offset=".5" stop-color="#B4507A"/><stop offset="1" stop-color="#FFC27A"/></linearGradient></defs>
