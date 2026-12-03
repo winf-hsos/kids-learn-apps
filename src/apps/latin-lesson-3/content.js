@@ -22,7 +22,7 @@ const NOUNS = {
 // ---------------------------------------------------------------------------
 // Verbs: infinitive, conjugation class and German meanings. A meaning is a
 // regular infinitive or [infinitive, ich, du, er, wir, ihr, sie]. The Latin
-// present tense comes from latin.js (formsOf); esse lists its forms. alt holds
+// present tense comes from the Latin module (formsOf); esse lists its forms. alt holds
 // answers that are accepted but not shown.
 // ---------------------------------------------------------------------------
 const MOEGEN = ['mögen', 'mag', 'magst', 'mag', 'mögen', 'mögt', 'mögen'];

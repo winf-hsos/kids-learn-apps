@@ -1,19 +1,29 @@
-// Vocabulary and verb engine of the lesson 3 Latin app: present tense forms,
-// German forms with pronouns, accepted answers, quiz types, the match level and
-// the tables on learn cards. Words are looked up by id in NOUNS, VERBS and WORDS
-// (content.js). Quiz prompts show Latin without length marks, like a test sheet
-// might; learn cards show them as in the book.
+// Latin module (opt in with "modules": ["latin"]): present tense forms, German
+// forms with pronouns, accepted answers, quiz types, the match level and the
+// tables on learn cards. The app defines NOUNS, VERBS and WORDS (looked up by id),
+// CONJ, CONJ_ORDER and CONJ_VERBS in its content.js. A verb may set mid, the
+// person of the book's middle column (default 0, the 1st person singular from
+// lesson 3 on; 2 for the 3rd person singular of earlier lessons). Quiz prompts
+// show Latin without length marks, like a test sheet might; learn cards show them
+// as in the book.
+
+Object.assign(TYPE_ICON, {
+  vmc: TYPE_ICON.mc, vmatch: TYPE_ICON.match, vswipe: TYPE_ICON.swipe, vwho: TYPE_ICON.mc,
+  vacc: TYPE_ICON.write, vnom: TYPE_ICON.write, vtest: TYPE_ICON.write, vfirst: TYPE_ICON.write,
+  vbuild: TYPE_ICON.write, vtable: TYPE_ICON.write, vtrans: TYPE_ICON.write, conj: TYPE_ICON.sort,
+  vpn: TYPE_ICON.mc, vend: TYPE_ICON.write, vsplit: TYPE_ICON.mc, vvowel: TYPE_ICON.mc, vpron: TYPE_ICON.mc,
+});
 
 const plain = s => s.normalize('NFD').replace(/[̄̆]/g, '').normalize('NFC');
 
 // The six persons of the present tense, in the order of a conjugation table.
 const PERSONS = [
-  { key: '1sg', name: '1. Person Singular', short: '1. Sg.', pron: 'ich' },
-  { key: '2sg', name: '2. Person Singular', short: '2. Sg.', pron: 'du' },
-  { key: '3sg', name: '3. Person Singular', short: '3. Sg.', pron: 'er/sie/es' },
-  { key: '1pl', name: '1. Person Plural', short: '1. Pl.', pron: 'wir' },
-  { key: '2pl', name: '2. Person Plural', short: '2. Pl.', pron: 'ihr' },
-  { key: '3pl', name: '3. Person Plural', short: '3. Pl.', pron: 'sie' },
+  { key: '1sg', name: '1. Person Singular', short: '1. Sg.', ps: '1. P. Sg.', pron: 'ich' },
+  { key: '2sg', name: '2. Person Singular', short: '2. Sg.', ps: '2. P. Sg.', pron: 'du' },
+  { key: '3sg', name: '3. Person Singular', short: '3. Sg.', ps: '3. P. Sg.', pron: 'er/sie/es' },
+  { key: '1pl', name: '1. Person Plural', short: '1. Pl.', ps: '1. P. Pl.', pron: 'wir' },
+  { key: '2pl', name: '2. Person Plural', short: '2. Pl.', ps: '2. P. Pl.', pron: 'ihr' },
+  { key: '3pl', name: '3. Person Plural', short: '3. Pl.', ps: '3. P. Pl.', pron: 'sie' },
 ];
 const ENDINGS = ['-ō / -m', '-s', '-t', '-mus', '-tis', '-nt'];
 const PRON_3SG = ['er', 'sie', 'es', 'er/sie/es', 'er/sie', 'er/es', 'sie/er'];
@@ -97,12 +107,24 @@ function firstField(id) {
   };
 }
 
+// The middle column of the book: the 1st person singular, or the 3rd for verbs from lesson 2 and earlier.
+const midOf = id => VERBS[id].mid || 0;
+function midField(id) {
+  const p = midOf(id);
+  if (p === 0) return firstField(id);
+  const v = VERBS[id], f = formOf(id, p);
+  return {
+    label: `${PERSONS[p].name} (mittlere Spalte)`, accept: [f], strict: true, sol: f,
+    traps: [{ answers: [formOf(id, 0)], hint: `Das ist die 1. Person. Bei ${plain(v.inf)} steht im Buch noch die ${PERSONS[p].name} in der mittleren Spalte.` }, { answers: [v.inf], hint: 'Das ist der Infinitiv.' }],
+  };
+}
+
 const ARTICLES = ['', 'der ', 'die ', 'das ', 'ein ', 'eine '];
 function accField(id) {
   const n = NOUNS[id];
   return {
-    label: 'Akkusativ Singular', accept: [n.acc], strict: true, sol: `${n.acc} (${n.g})`,
-    traps: [{ answers: [n.la], hint: 'Das ist der Nominativ. Gesucht ist die Form aus der mittleren Spalte.' }],
+    label: n.g.includes('Pl.') ? 'Akkusativ Plural' : 'Akkusativ Singular', accept: [n.acc], strict: true, sol: `${n.acc} (${n.g})`,
+    traps: n.acc === n.la ? [] : [{ answers: [n.la], hint: 'Das ist der Nominativ. Gesucht ist die Form aus der mittleren Spalte.' }],
   };
 }
 function meaningField(id) {
@@ -113,7 +135,7 @@ function meaningField(id) {
 
 function explain(id) {
   if (NOUNS[id]) { const n = NOUNS[id]; return `<b>${n.la}, ${n.acc}</b> ${n.g}: ${n.de.join(', ')}${n.note ? ` (${n.note})` : ''}.`; }
-  if (VERBS[id]) { const v = VERBS[id]; return `<b>${v.inf}, ${formOf(id, 0)}</b>: ${deOf(id)}. ${CONJ[v.conj] ? CONJ[v.conj].name : 'unregelmäßig'}.`; }
+  if (VERBS[id]) { const v = VERBS[id]; return `<b>${v.inf}, ${formOf(id, midOf(id))}</b>: ${deOf(id)}. ${CONJ[v.conj] ? CONJ[v.conj].name : 'unregelmäßig'}.`; }
   const w = WORDS[id]; return `<b>${w.la}</b>${w.kind ? ` (${w.kind})` : ''}: ${w.de.join(', ')}.`;
 }
 const explainForm = (id, p) => `<b>${formOf(id, p)}</b> von ${VERBS[id].inf}: ${PERSONS[p].name}, „${deOf(id, p)}“.`;
@@ -179,7 +201,7 @@ const splitForm = key => { const [id, p] = key.split('.'); return { id, p: +p };
 
 // Like the test: nouns with accusative and meaning, verbs with 1st person and meaning.
 function typedItem(lv, id, ref) {
-  if (VERBS[id]) return { kind: 'type', q: plain(VERBS[id].inf), lead: 'Mittlere Spalte und Bedeutung, wie im Test.', fields: [firstField(id), infField(id)], x: explain(id), ref, hint: [firstHints(id)[1] || firstHints(id)[0], ...meaningHints(id)].slice(0, 3) };
+  if (VERBS[id]) return { kind: 'type', q: plain(VERBS[id].inf), lead: 'Mittlere Spalte und Bedeutung, wie im Test.', fields: [midField(id), infField(id)], x: explain(id), ref, hint: [midOf(id) ? `Im Buch steht hier die ${PERSONS[midOf(id)].name}, die Form für „${PERSONS[midOf(id)].pron}“.` : firstHints(id)[1] || firstHints(id)[0], ...meaningHints(id)].slice(0, 3) };
   if (NOUNS[id]) return { kind: 'type', q: plain(NOUNS[id].la), lead: 'Akkusativ und Bedeutung, wie im Test.', fields: [accField(id), meaningField(id)], x: explain(id), ref, hint: [accHints(id)[0], ...meaningHints(id)].filter(Boolean).slice(0, 3) };
   if (WORDS[id]) return { kind: 'type', q: plain(WORDS[id].la), lead: 'Was heißt das?', fields: [meaningField(id)], x: explain(id), ref, hint: meaningHints(id) };
   return null;
@@ -214,7 +236,7 @@ function tableItem(lv, id, ref) {
   const v = VERBS[id]; if (!v) return null;
   const cls = CONJ[v.conj] ? CONJ[v.conj].name : 'unregelmäßig';
   return {
-    kind: 'type', q: plain(v.inf), lead: 'Konjugiere im Präsens. Überlege vorher, zu welcher Konjugation das Verb gehört.', ref, hint: tableHints(id),
+    kind: 'type', q: plain(v.inf), lead: CONJ[v.conj] ? 'Konjugiere im Präsens. Überlege vorher, zu welcher Konjugation das Verb gehört.' : 'Konjugiere im Präsens. Das Verb ist unregelmäßig, die Formen musst du auswendig können.', ref, hint: tableHints(id),
     fields: PERSONS.map((q, i) => ({ label: `${q.pron} (${q.short})`, accept: [formOf(id, i)], strict: true, sol: formOf(id, i) })),
     x: `<b>${v.inf}</b> (${cls}): ${formsOf(id).join(', ')}.`,
   };
@@ -250,6 +272,84 @@ function swipeItem(lv, key, ref) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Building blocks of a verb form: stem, Aussprechvokal (if any) and personal
+// ending, as in the worksheets ("geteilt oder gedrittelt"): audi-u-nt, lūd-i-t,
+// gaude-ō, adiuvā-mus. The mixed conjugation splits like the i-conjugation
+// (the stem ends in i), but only capi-ō and capi-u-nt are asked, the other
+// persons are not covered by the material. The a-conjugation 1st person merges
+// ā and ō (amō) and is left out, as is esse.
+// ---------------------------------------------------------------------------
+const PERS_END = ['ō', 's', 't', 'mus', 'tis', 'nt'];
+const MERKSPRUCH = 'Nach Osten muss tis Entchen: -ō, -s, -t, -mus, -tis, -nt.';
+function partsOf(id, p) {
+  const v = VERBS[id], base = plain(v.inf).slice(0, -3), e = plain(PERS_END[p]);
+  return {
+    a: p === 0 ? null : [base + 'a', '', e],
+    e: [base + 'e', '', e],
+    i: [base + 'i', p === 5 ? 'u' : '', e],
+    cons: [base, p === 0 ? '' : p === 5 ? 'u' : 'i', e],
+    mixed: p === 0 || p === 5 ? [base + 'i', p === 5 ? 'u' : '', e] : null,
+  }[v.conj] || null;
+}
+const joinParts = ([st, vo, en]) => [st, vo, en].filter(Boolean).join('-');
+const SPLIT_HINTS = [
+  `Fang hinten an: Welche Personalendung hat die Form? ${MERKSPRUCH}`,
+  'Ein Aussprechvokal steht zwischen Stamm und Endung, damit man die Form aussprechen kann: bei der konsonantischen Konjugation (lūd-i-t, lūd-u-nt) und in der 3. Person Plural der i-Konjugation (audi-u-nt). Bei der a- und e-Konjugation gibt es keinen.',
+];
+function splitExplain(id, p) {
+  const [st, vo, en] = partsOf(id, p);
+  return `<b>${joinParts([st, vo, en])}</b>: Stamm ${st}, ${vo ? `Aussprechvokal ${vo}, ` : 'kein Aussprechvokal, '}Personalendung -${en}. ${classOf(id)}, ${PERSONS[p].ps} von ${VERBS[id].inf}.`;
+}
+// Wrong splits that mirror typical slips: the vowel added to the stem or the ending, or the stem cut too early.
+function wrongSplits(parts) {
+  const [st, vo, en] = parts, out = [];
+  if (vo) out.push(`${st}${vo}-${en}`, `${st}-${vo}${en}`, `${st.slice(0, -1)}-${st.slice(-1)}${vo}-${en}`);
+  else {
+    out.push(`${st.slice(0, -1)}-${st.slice(-1)}-${en}`, `${st.slice(0, -1)}-${st.slice(-1)}${en}`);
+    if (en.length > 1) out.push(`${st}${en[0]}-${en.slice(1)}`);
+    else out.push(`${st.slice(0, -2)}-${st.slice(-2)}-${en}`);
+  }
+  const right = joinParts(parts);
+  return [...new Set(out)].filter(o => o !== right && !o.startsWith('-')).slice(0, 3);
+}
+const splitKeys = lv => formKeys(lv).filter(k => { const { id, p } = splitForm(k); return VERBS[id] && partsOf(id, p); });
+function splitItem(lv, key, ref) {
+  const { id, p } = splitForm(key); if (!VERBS[id] || !partsOf(id, p)) return null;
+  const parts = partsOf(id, p);
+  return mcFrom({ q: `<div class="type-lead">Stamm, Aussprechvokal (falls vorhanden) und Personalendung</div>Wie trennst du <b>${plain(formOf(id, p))}</b>?`, o: [joinParts(parts), ...wrongSplits(parts)], a: 0, x: splitExplain(id, p) }, ref, { hint: [...SPLIT_HINTS, `${plain(formOf(id, p))} kommt von ${VERBS[id].inf} und gehört zur ${classDat(id)}.`] });
+}
+// Which of two forms has an Aussprechvokal? Keys: "id.p~id.q", the first one has it.
+function vowelKeys(lv) {
+  const keys = splitKeys(lv), withV = keys.filter(k => partsOf(splitForm(k).id, splitForm(k).p)[1]), without = keys.filter(k => !partsOf(splitForm(k).id, splitForm(k).p)[1]);
+  return shuffle(withV).slice(0, lv.n || 8).map(k => `${k}~${pick(without)}`);
+}
+function vowelItem(lv, key, ref) {
+  const [a, b] = key.split('~').map(splitForm);
+  if (!VERBS[a.id] || !VERBS[b.id] || !partsOf(a.id, a.p) || !partsOf(b.id, b.p)) return null;
+  return mcFrom({ q: 'Welches Verb ist mit einem <b>Aussprechvokal</b> gebildet?', o: [plain(formOf(a.id, a.p)), plain(formOf(b.id, b.p))], a: 0, x: `${splitExplain(a.id, a.p)}<br>Dagegen ${splitExplain(b.id, b.p)}` }, ref, { hint: SPLIT_HINTS.slice(1) });
+}
+// Person and number of a form, as "2. P. Pl. (ihr)".
+function pnItem(lv, key, ref) {
+  const { id, p } = splitForm(key); if (!VERBS[id]) return null;
+  const others = shuffle([0, 1, 2, 3, 4, 5].filter(q => q !== p)).slice(0, 3);
+  return mcFrom({ q: `<div class="type-lead">Achte auf die Personalendung.</div>Bestimme Person und Numerus: <b>${plain(formOf(id, p))}</b>`, o: [p, ...others].map(q => `${PERSONS[q].ps} (${PERSONS[q].pron})`), a: 0, x: explainForm(id, p) }, ref, { hint: [MERKSPRUCH, formHints(id, p)[1]] });
+}
+// Complete a form so it fits the German: "sie retten: serva…" -> nt.
+function endItem(lv, key, ref) {
+  const { id, p } = splitForm(key), v = VERBS[id]; if (!v || v.forms) return null;
+  const form = plain(formOf(id, p)), end = plain(PERS_END[p]), head = form.slice(0, -end.length);
+  const traps = PERS_END.map((e, i) => ({ answers: i === p ? [] : [e], hint: `-${plain(e)} gehört zu „${PERSONS[i].pron}“.` })).filter(t => t.answers.length);
+  return { kind: 'type', q: `${deFirst(id, p)}: <span class="la-head">${head}</span>…`, lead: 'Ergänze die Personalendung, damit die lateinische Form zur Übersetzung passt.', fields: [{ label: 'Personalendung', accept: [end, '-' + end], strict: true, sol: '-' + end, traps }], x: explainForm(id, p), ref, hint: [MERKSPRUCH, `„${PERSONS[p].pron}“ ist die ${PERSONS[p].name}.`] };
+}
+// The fitting personal pronoun of the 1st and 2nd person (ego, tū, nōs, vōs) for a form.
+const PRON_NOM = { 0: 'ego', 1: 'tū', 3: 'nōs', 4: 'vōs' };
+const pronKeys = lv => sample(lv, formKeys({ ...lv, persons: [0, 1, 3, 4] }));
+function pronItem(lv, key, ref) {
+  const { id, p } = splitForm(key); if (!VERBS[id] || !PRON_NOM[p]) return null;
+  return mcFrom({ q: `Welches Pronomen passt zu <b>${plain(formOf(id, p))}</b>?`, o: [PRON_NOM[p], ...Object.values(PRON_NOM).filter(x => x !== PRON_NOM[p])], a: 0, x: `<b>${PRON_NOM[p]} ${formOf(id, p)}</b>: ${deOf(id, p)}. Die Endung -${plain(p === 0 && VERBS[id].forms ? 'm' : PERS_END[p])} zeigt die ${PERSONS[p].name}.` }, ref, { hint: [MERKSPRUCH, `Die Endung von ${plain(formOf(id, p))} gehört zu „${PERSONS[p].pron}“.`, 'ego: ich · tū: du · nōs: wir · vōs: ihr'] });
+}
+
 const LATIN_QUIZ_TYPES = {
   vmc: { keys: lv => sample(lv, lv.words), item: mcItem },
   vacc: { keys: lv => sample(lv, lv.words), item: (lv, id, ref) => NOUNS[id] ? { kind: 'type', q: plain(NOUNS[id].la), lead: 'Wie lautet der Akkusativ?', fields: [accField(id)], x: explain(id), ref, hint: accHints(id) } : null },
@@ -262,14 +362,20 @@ const LATIN_QUIZ_TYPES = {
   vwho: { keys: lv => sample(lv, formKeys(lv)), item: whoItem },
   vtrans: { keys: lv => sample(lv, formKeys(lv)), item: transItem },
   vswipe: { keys: swipeKeys, item: swipeItem },
+  vpn: { keys: lv => sample(lv, formKeys(lv)), item: pnItem },
+  vend: { keys: lv => sample(lv, formKeys(lv).filter(k => !VERBS[splitForm(k).id].forms)), item: endItem },
+  vsplit: { keys: lv => sample(lv, splitKeys(lv)), item: splitItem },
+  vvowel: { keys: vowelKeys, item: vowelItem },
+  vpron: { keys: pronKeys, item: pronItem },
 };
 
 // Vocabulary trainer (src/core/trainer.js): Latin to German, as multiple choice
-// or typed like the test (with the middle column). Wrong options come from the same word class.
-function trainerItem(id, typed) {
-  const lv = { words: NOUNS[id] ? NOUN_IDS : VERBS[id] ? L3_VERBS : WORD_IDS };
+// or typed like the test (with the middle column). Wrong options come from the
+// same word class; pools = { nouns, verbs, words } lists the ids of each class.
+const latinTrainerItem = pools => (id, typed) => {
+  const lv = { words: NOUNS[id] ? pools.nouns : VERBS[id] ? pools.verbs : pools.words };
   return typed ? typedItem(lv, id, null) : mcItem(lv, id, null);
-}
+};
 
 // Match level with six random pairs from the level's words.
 function vocabMatchLevel() {
@@ -284,7 +390,7 @@ function vocabMatchLevel() {
 // ---------------------------------------------------------------------------
 function vocabRow(id) {
   if (NOUNS[id]) { const n = NOUNS[id]; return `<tr><td class="la">${n.la}</td><td>${n.acc} <i>${n.g}</i></td><td>${n.de.join(', ')}${n.note ? `<small>${n.note}</small>` : ''}</td></tr>`; }
-  if (VERBS[id]) { const v = VERBS[id]; return `<tr><td class="la">${v.inf}</td><td>${formOf(id, 0)}</td><td>${deOf(id)}<small>${deOf(id, 0)}</small></td></tr>`; }
+  if (VERBS[id]) { const v = VERBS[id], p = midOf(id); return `<tr><td class="la">${v.inf}</td><td>${formOf(id, p)}</td><td>${deOf(id)}<small>${deOf(id, p)}</small></td></tr>`; }
   const w = WORDS[id]; return `<tr><td class="la">${w.la}</td><td><i>${w.kind || ''}</i></td><td>${w.de.join(', ')}${w.note ? `<small>${w.note}</small>` : ''}</td></tr>`;
 }
 const verbsOf = k => CONJ_VERBS.filter(id => VERBS[id].conj === k);

@@ -1,0 +1,20 @@
+{
+  "id": "latin-exam-lessons-2-3",
+  "title": "Latein-Arena: Klassenarbeit Lektion 2 und 3",
+  "school": "Gymnasium",
+  "subject": "Latein",
+  "grade": "Klasse 6",
+  "about": "Vokabeln aus Lektion 2 und 3, Personalendungen, Stamm und Aussprechvokal, esse, Personalpronomen, adverbiale Bestimmung der Richtung und die villa rustica",
+  "storeKey": "kla:latin-exam-lessons-2-3",
+  "exam": {
+    "kind": "Klassenarbeit",
+    "gender": "f",
+    "date": "2026-12-07",
+    "topics": "Vokabeln aus Lektion 2 und 3, Personalendungen, Stamm und Aussprechvokal, esse, Personalpronomen, adverbiale Bestimmung der Richtung, villa rustica"
+  },
+  "packs": ["football"],
+  "modules": ["latin"],
+  "scripts": ["content.js", "art.js", "app.js"],
+  "fonts": ["Cinzel:wght@700;900", "Alegreya:wght@700;800"],
+  "cover": "img/hero.webp"
+}

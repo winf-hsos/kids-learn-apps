@@ -1,10 +1,5 @@
-// App config: wires the lesson 3 Latin content into the shared engine (see src/core/engine.js).
-
-Object.assign(TYPE_ICON, {
-  vmc: TYPE_ICON.mc, vmatch: TYPE_ICON.match, vswipe: TYPE_ICON.swipe, vwho: TYPE_ICON.mc,
-  vacc: TYPE_ICON.write, vnom: TYPE_ICON.write, vtest: TYPE_ICON.write, vfirst: TYPE_ICON.write,
-  vbuild: TYPE_ICON.write, vtable: TYPE_ICON.write, vtrans: TYPE_ICON.write, conj: TYPE_ICON.sort,
-});
+// App config: wires the lesson 3 Latin content into the shared engine (see src/core/engine.js);
+// the Latin quiz types come from the core module src/core/modules/latin.js.
 
 const APP = {
   topics: TOPICS,
@@ -15,7 +10,7 @@ const APP = {
   quizTypes: LATIN_QUIZ_TYPES,
   levelTypes: { vmatch: vocabMatchLevel },
   trainer: {
-    title: 'Vokabeltrainer', unit: 'Vokabeln', unitOne: 'Vokabel', item: trainerItem,
+    title: 'Vokabeltrainer', unit: 'Vokabeln', unitOne: 'Vokabel', item: latinTrainerItem({ nouns: NOUN_IDS, verbs: L3_VERBS, words: WORD_IDS }),
     intro: 'Der Trainer fragt die Vokabeln von equus bis adiuvare endlos ab, mal mit Antworten zum Antippen, mal zum Eintippen. Beim Eintippen brauchst du wie im Test auch die mittlere Spalte: den Akkusativ bei Nomen und die 1. Person Singular bei Verben.',
     cards: () => [...NOUN_IDS, ...L3_VERBS, ...WORD_IDS],
     label: id => `${laOf(id)} <small>${deOf(id)}</small>`,
