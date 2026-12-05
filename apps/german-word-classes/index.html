@@ -678,8 +678,12 @@ button.tile:hover { border-color: var(--accent); }
 /* Vector racing (games/vector.js) */
 .vr { position: absolute; inset: 0; display: flex; flex-direction: column; background: #FBFAF4; }
 .vr-view { flex: 1; min-height: 0; position: relative; }
-.vr-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
-.vr-fit { position: absolute; top: 8px; right: 8px; padding: 6px 10px; border-radius: 10px; border: 2px solid #3A3F4A; background: rgba(251, 250, 244, .92); color: #3A3F4A; font: 700 13px/1 var(--f-body, system-ui); cursor: pointer; }
+.vr-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.vr-view canvas.drag { cursor: grabbing; }
+.vr-ctl { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.vr-ctl button { min-width: 32px; padding: 6px 10px; border-radius: 10px; border: 2px solid #3A3F4A; background: rgba(251, 250, 244, .92); color: #3A3F4A; font: 700 13px/1 var(--f-body, system-ui); cursor: pointer; }
+.vr-ctl button[hidden] { display: none; }
+.vr-ctl #vrZin, .vr-ctl #vrZout { font-size: 17px; padding: 4px 8px; }
 .vr-panel { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: #0B1020; color: #DCE5F7; }
 .vr-status { flex: 1; font-size: 14px; line-height: 1.35; min-height: 3.6em; }
 .vr-pad { flex: none; display: grid; grid-template-columns: repeat(3, 44px); grid-auto-rows: 44px; gap: 5px; }
@@ -693,13 +697,18 @@ button.tile:hover { border-color: var(--accent); }
 .vr-track svg { width: 100%; height: 64px; }
 .vr-track b { font-size: 15px; }
 .vr-track span { font-size: 12px; color: #C8D3EE; }
-.vr-track.on, .vr-modes .btn.on { border-color: #FFC21A; box-shadow: 0 0 0 3px rgba(255, 194, 26, .35); }
-.vr-modes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.vr-modes .btn { font-size: 14px; padding: 8px 12px; }
+.vr-track.on { border-color: #FFC21A; box-shadow: 0 0 0 3px rgba(255, 194, 26, .35); }
+.vr-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vr-seat { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .08); color: #fff; font: 700 14px/1.2 var(--f-body, system-ui); cursor: pointer; text-align: left; }
+.vr-seat i { width: 16px; height: 16px; border-radius: 5px; flex: none; }
+.vr-seat.off { opacity: .5; border-style: dashed; }
+.vr-hint { font-size: 13px; color: #C8D3EE !important; margin: 6px 0 0; }
+.vr .btn:disabled, .overlay #vrGo:disabled { opacity: .55; cursor: default; }
 .vr-rank { counter-reset: rank; list-style: none; padding: 0; margin: 10px auto; max-width: 340px; text-align: left; display: grid; gap: 6px; }
 .vr-rank li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, .08); counter-increment: rank; }
 .vr-rank li::before { content: counter(rank) "."; font-weight: 700; color: #FFC21A; width: 1.4em; }
 .vr-rank i { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.vr-rank small { font-size: 12px; color: #9DAED2; }
 .vr-rank span { margin-left: auto; font-size: 13px; color: #C8D3EE; }
 @media (max-width: 420px) { .vr-pad { grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; } .vr-status { font-size: 13px; } }
 .vr ~ .overlay { background: rgba(8, 12, 26, .95); }
@@ -2563,7 +2572,7 @@ const GAME_DEFS = {
     play: (area, hud) => memoryGame(area, hud),
   },
   vector: {
-    name: 'Vektor-Rennen', desc: 'Autorennen auf Karopapier: Du fährst mit Vektoren und darfst pro Zug nur um ein Kästchen beschleunigen, bremsen oder lenken. Vier Strecken, gegen den Computer oder zu zweit.',
+    name: 'Vektor-Rennen', desc: 'Autorennen auf Karopapier: Du fährst mit Vektoren und darfst pro Zug nur um ein Kästchen beschleunigen, bremsen oder lenken. Sechs Strecken, bis zu vier Fahrer, Menschen und Computer gemischt.',
     record: v => `${v} ${v === 1 ? 'Sieg' : 'Siege'} gegen den Computer`, badge: { id: 'vectorwin', name: 'Rennprofi', desc: 'Ein Vektor-Rennen gegen den Profi-Computer gewonnen' },
     play: (area, hud) => vectorGame(area, hud),
   },
@@ -6292,8 +6301,9 @@ function memoryGame(area, hud) {
 // most one square per move. A car that stands still may only move one square.
 // Leaving the track resets the car at the crash site with no speed, and it sits
 // out one turn. One lap; whoever needs the fewest moves (counted to the fraction
-// of the move that crosses the line) wins. Against 1 or 3 computer drivers or
-// two players on one device.
+// of the move that crosses the line) wins. Up to four drivers, each a person on
+// this device or a computer of three strengths. Tracks may be larger than the
+// screen: the view follows the car and can be dragged and zoomed.
 // ---------------------------------------------------------------------------
 
 // Tracks are rounded polygons: corner points [x, y, radius] in squares, driven in
@@ -6304,7 +6314,13 @@ const VR_TRACKS = [
   { id: 'bean', name: 'Bohne', level: 'mittel', w: 5, pts: [[5, 5, 4], [35, 5, 5], [35, 25, 5], [26, 25, 3.5], [20, 17, 3.5], [14, 25, 3.5], [5, 25, 5]] },
   { id: 'city', name: 'Stadtkurs', level: 'mittel', w: 5, pts: [[4, 4], [30, 4], [30, 14], [20, 14], [20, 25], [36, 25], [36, 36], [4, 36]] },
   { id: 'hairpin', name: 'Haarnadel', level: 'schwer', w: 5, pts: [[4, 4], [38, 4], [38, 17], [18, 17], [18, 27], [38, 27], [38, 38], [4, 38]] },
+  { id: 'long', name: 'Langstrecke', level: 'mittel, groß', w: 6, pts: [[6, 6, 8], [70, 6, 10], [80, 30, 8], [62, 46, 8], [42, 34, 6], [22, 48, 8], [6, 32, 8]] },
+  { id: 'grandprix', name: 'Großer Preis', level: 'schwer, groß', w: 5, pts: [[5, 5, 5], [60, 5, 5], [76, 12, 5], [76, 30, 4], [62, 30, 3.5], [62, 20, 3.5], [48, 20, 3.5], [48, 40, 3.5], [82, 40, 4], [82, 56, 5], [5, 56, 6]] },
 ];
+// Who sits in the four seats (person, computer strength or empty); kept while the page is open.
+const VR_SEAT_LABEL = { human: 'Mensch', easy: 'Computer: Anfänger', normal: 'Computer: Mittel', hard: 'Computer: Profi', off: 'frei' };
+const VR_COLOR_NAMES = ['Blau', 'Pink', 'Grün', 'Gelb'];
+let vrSeats = ['human', 'easy', 'off', 'off'];
 // Computer drivers: look-ahead in moves, top speed per axis and the share of random (but safe) moves.
 const VR_SKILL = { easy: { H: 3, vmax: 3, rand: .3 }, normal: { H: 5, vmax: 5, rand: .08 }, hard: { H: 7, vmax: 9, rand: 0 } };
 // The first car is blue, so red stays the colour for moves that leave the track.
@@ -6334,9 +6350,19 @@ function vrTrack(def) {
   const m = line.length, cum = [0];
   for (let i = 0; i < m; i++) { const a = line[i], b = line[(i + 1) % m]; cum.push(cum[i] + Math.hypot(b.x - a.x, b.y - a.y)); }
   const L = cum[m], hw = def.w / 2;
+  // Segments by bucket of 4×4 squares, so a point is only compared with the segments near it.
+  const BK = 4, buckets = new Map(), reach = hw + 1;
+  for (let i = 0; i < m; i++) {
+    const a = line[i], b = line[(i + 1) % m];
+    for (let bx = Math.floor((Math.min(a.x, b.x) - reach) / BK); bx <= Math.floor((Math.max(a.x, b.x) + reach) / BK); bx++)
+      for (let by = Math.floor((Math.min(a.y, b.y) - reach) / BK); by <= Math.floor((Math.max(a.y, b.y) + reach) / BK); by++) {
+        const k = bx + ',' + by; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(i);
+      }
+  }
+  // Distance to the centre line and the position along it; points far off the track get d = Infinity.
   const project = (x, y) => {
     let bd = Infinity, bs = 0;
-    for (let i = 0; i < m; i++) {
+    for (const i of buckets.get(Math.floor(x / BK) + ',' + Math.floor(y / BK)) || []) {
       const a = line[i], b = line[(i + 1) % m], dx = b.x - a.x, dy = b.y - a.y, ll = dx * dx + dy * dy;
       const t = ll ? clamp(((x - a.x) * dx + (y - a.y) * dy) / ll, 0, 1) : 0;
       const ex = a.x + dx * t - x, ey = a.y + dy * t - y, dd = ex * ex + ey * ey;
@@ -6439,22 +6465,27 @@ function vrPlan(T, cars, car) {
 }
 
 function vectorGame(area, hud) {
-  let T = null, cars = [], turn = 0, moveNo = 0, busy = false, over = false, overview = false, raf = 0, pending = 0, mode = 'easy', trackIdx = 0;
+  let T = null, cars = [], turn = 0, moveNo = 0, busy = false, over = false, overview = false, raf = 0, pending = 0, trackIdx = 0;
   const box = document.createElement('div'); box.className = 'vr'; area.appendChild(box);
-  box.innerHTML = `<div class="vr-view" id="vrView"><canvas id="vrCv"></canvas><button class="vr-fit" id="vrFit">Ganze Strecke</button></div>
+  box.innerHTML = `<div class="vr-view" id="vrView"><canvas id="vrCv"></canvas><div class="vr-ctl"><button id="vrHome" hidden>Zum Auto</button><button id="vrFit">Ganze Strecke</button><button id="vrZout" aria-label="Kleiner">−</button><button id="vrZin" aria-label="Größer">+</button></div></div>
     <div class="vr-panel"><div class="vr-status" id="vrStatus"></div><div class="vr-pad" id="vrPad">${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(k => `<button data-k="${k}">${{ 7: '↖', 8: '↑', 9: '↗', 4: '←', 5: '●', 6: '→', 1: '↙', 2: '↓', 3: '↘' }[k]}</button>`).join('')}</div></div>`;
   const el = id => $('#' + id, box), cv = el('vrCv'), ctx = cv.getContext('2d');
-  const view = { W: 0, H: 0, cell: 26, cx: 0, cy: 0, tx: 0, ty: 0, follow: true };
+  // follow: the view moves with the car; manual: the player has dragged it; zoom: a cell size the player chose.
+  const view = { W: 0, H: 0, cell: 26, cx: 0, cy: 0, tx: 0, ty: 0, follow: true, manual: false, zoom: 0 };
   const fitCv = () => {
     const r = el('vrView').getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     view.W = r.width; view.H = r.height; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!T) return;
     const bw = T.box.x1 - T.box.x0 + 1, bh = T.box.y1 - T.box.y0 + 1, fit = Math.min(view.W / bw, view.H / bh);
-    view.follow = fit < 20 && !overview;
-    view.cell = view.follow ? Math.max(24, Math.min(34, Math.min(view.W, view.H) / 13)) : fit;
-    el('vrFit').hidden = fit >= 20;
+    const base = fit < 20 ? clamp(Math.min(view.W, view.H) / 13, 24, 34) : fit;
+    view.cell = overview ? fit : view.zoom || base;
+    view.follow = !overview && (bw * view.cell > view.W + 1 || bh * view.cell > view.H + 1);
+    el('vrFit').hidden = !overview && !view.follow;
     el('vrFit').textContent = overview ? 'Heranzoomen' : 'Ganze Strecke';
+    el('vrHome').hidden = !view.manual;
   };
+  const zoomBy = f => { overview = false; view.zoom = clamp(view.cell * f, 8, 64); fitCv(); };
+  const release = () => { view.manual = false; el('vrHome').hidden = true; };
   const toPx = (x, y) => [(x - view.cx) * view.cell + view.W / 2, (y - view.cy) * view.cell + view.H / 2];
   const toWorld = (px, py) => [(px - view.W / 2) / view.cell + view.cx, (py - view.H / 2) / view.cell + view.cy];
   const active = () => cars[turn];
@@ -6508,7 +6539,7 @@ function vectorGame(area, hud) {
     turn = i; startTurn();
   };
   const startTurn = () => {
-    const car = active(); updatePad(); hud(`Runde ${moveNo + 1}`);
+    const car = active(); updatePad(); hud(`Runde ${moveNo + 1}`); release();
     if (car.skip) {
       car.skip = false; busy = true; updatePad();
       say(`<b style="color:${car.color}">${car.name}</b> setzt diese Runde aus.`);
@@ -6546,32 +6577,36 @@ function vectorGame(area, hud) {
   const finish = () => {
     over = true; busy = true; updatePad();
     const ranked = cars.filter(c => c.done).sort((a, b) => a.score - b.score).concat(cars.filter(c => !c.done).sort((a, b) => b.prog - a.prog));
-    const me = cars.find(c => c.human), vsComputer = cars.some(c => !c.human), won = vsComputer && ranked[0] === me;
+    const humans = cars.filter(c => c.human), comps = cars.filter(c => !c.human), first = ranked[0];
+    // A win counts when a person beats every computer in the race.
+    const won = comps.length > 0 && first.human;
     let note = '';
-    if (vsComputer && me.done) {
-      const key = 'vector_' + T.def.id, prev = state.games[key];
-      if (!prev || me.moves < prev) { state.games[key] = me.moves; note = `Neue Bestleistung auf dieser Strecke: ${me.moves} Züge!`; } else note = `Deine Bestleistung hier: ${prev} Züge.`;
+    const fin = humans.filter(c => c.done);
+    if (fin.length) {
+      const key = 'vector_' + T.def.id, prev = state.games[key], bestNow = Math.min(...fin.map(c => c.moves));
+      if (!prev || bestNow < prev) { state.games[key] = bestNow; note = `Neue Bestleistung auf dieser Strecke: ${bestNow} Züge!`; } else note = `Bestleistung hier: ${prev} Züge.`;
     }
-    if (won) { state.games.vector = (state.games.vector || 0) + 1; if (cars.some(c => c.skill === 'hard')) award('vectorwin'); Confetti.burst(140); Sound.fanfare(); }
+    if (won) { state.games.vector = (state.games.vector || 0) + 1; if (comps.some(c => c.skill === 'hard')) award('vectorwin'); Confetti.burst(140); Sound.fanfare(); }
     save();
-    const head = !vsComputer ? `${ranked[0].name} gewinnt!` : won ? 'Sieg!' : `Platz ${ranked.indexOf(me) + 1}`;
+    const head = cars.length === 1 ? (first.done ? 'Im Ziel!' : 'Rennen beendet') : humans.length === 1 && comps.length ? (won ? 'Sieg!' : `Platz ${ranked.indexOf(humans[0]) + 1}`) : `${first.name} ${first.name === 'Du' ? 'gewinnst' : 'gewinnt'}!`;
     overlay(area, `<p class="hand" style="color:#FFC21A">${T.def.name}</p><h2>${head}</h2>
-      <ol class="vr-rank">${ranked.map(c => `<li><i style="background:${c.color}"></i><b>${c.name}</b><span>${c.done ? `${c.moves} Züge` : 'nicht im Ziel'}${c.crashes ? ` · ${c.crashes}× Crash` : ''}</span></li>`).join('')}</ol>
+      <ol class="vr-rank">${ranked.map(c => `<li><i style="background:${c.color}"></i><b>${c.name}</b>${c.human ? '' : `<small>${VR_SEAT_LABEL[c.skill].replace('Computer: ', '')}</small>`}<span>${c.done ? `${c.moves} Züge` : 'nicht im Ziel'}${c.crashes ? ` · ${c.crashes}× Crash` : ''}</span></li>`).join('')}</ol>
       ${note ? `<p>${note}</p>` : ''}${won ? `<p>Siege gegen den Computer insgesamt: ${state.games.vector}</p>` : ''}
       <div class="actions" style="margin-top:12px"><button class="btn go" id="vrAgain">Nochmal</button><button class="btn" id="vrMenu">Andere Strecke</button><button class="btn" id="vrBack">Zurück zur Arcade</button></div>`);
-    $('#vrAgain').onclick = () => start(trackIdx, mode);
+    $('#vrAgain').onclick = () => start(trackIdx);
     $('#vrMenu').onclick = menu;
     $('#vrBack').onclick = () => { closeGame(); tab = 'arcade'; render(); };
   };
 
-  const start = (ti, md) => {
-    trackIdx = ti; mode = md; T = vrTrack(VR_TRACKS[ti]); over = false; busy = false; moveNo = 0; overview = false;
-    const field = md === 'duo'
-      ? [{ name: 'Spieler 1', human: true }, { name: 'Spieler 2', human: true }]
-      : md === 'three' ? [{ name: 'Du', human: true }, { name: 'Pink', skill: 'easy' }, { name: 'Grün', skill: 'normal' }, { name: 'Gelb', skill: 'hard' }]
-      : [{ name: 'Du', human: true }, { name: md === 'hard' ? 'Profi' : 'Anfänger', skill: md }];
+  const start = ti => {
+    trackIdx = ti; T = vrTrack(VR_TRACKS[ti]); over = false; busy = false; moveNo = 0; overview = false; view.zoom = 0;
+    // People are "Du" when alone and numbered otherwise; computers are named after their colour.
+    const nHuman = vrSeats.filter(k => k === 'human').length; let h = 0;
+    const field = vrSeats.map((k, seat) => ({ k, seat })).filter(f => f.k !== 'off').map(f => f.k === 'human'
+      ? { name: nHuman === 1 ? 'Du' : `Spieler ${++h}`, human: true, seat: f.seat }
+      : { name: VR_COLOR_NAMES[f.seat], skill: f.k, seat: f.seat });
     const grid = T.starts(field.length);
-    cars = field.map((f, i) => ({ ...f, color: VR_COLORS[i], x: grid[i].x, y: grid[i].y, vx: 0, vy: 0, prog: grid[i].s > T.L / 2 ? grid[i].s - T.L : grid[i].s, trail: [{ x: grid[i].x, y: grid[i].y }], moves: 0, crashes: 0, skip: false, done: false }));
+    cars = field.map((f, i) => ({ ...f, color: VR_COLORS[f.seat], x: grid[i].x, y: grid[i].y, vx: 0, vy: 0, prog: grid[i].s > T.L / 2 ? grid[i].s - T.L : grid[i].s, trail: [{ x: grid[i].x, y: grid[i].y }], moves: 0, crashes: 0, skip: false, done: false }));
     cars.forEach(c => { c.best = c.prog; });
     turn = 0; hideOverlay(area); fitCv();
     view.cx = view.tx = cars[0].x; view.cy = view.ty = cars[0].y;
@@ -6590,11 +6625,23 @@ function vectorGame(area, hud) {
     overlay(area, `<h2>Vektor-Rennen</h2>
       <p>Dein Auto fährt auf Karopapier mit Vektoren. Der letzte Zug wird einmal verlängert, und du darfst den Punkt an dessen Ende oder einen der acht Punkte darum wählen. So wirst du pro Zug höchstens ein Kästchen schneller, langsamer oder lenkst um ein Kästchen. Gefahren wird eine Runde in Richtung der Pfeile, von der karierten Start-Ziel-Linie einmal herum bis wieder dorthin. Wer von der Strecke fliegt, fängt mit Tempo 1 neu an und setzt eine Runde aus.</p>
       <p class="vr-lbl">Strecke</p><div class="vr-tracks">${VR_TRACKS.map((t, i) => `<button class="vr-track${i === trackIdx ? ' on' : ''}" data-i="${i}">${trackSvg(t)}<b>${t.name}</b><span>${t.level}${state.games['vector_' + t.id] ? ` · Bestleistung ${state.games['vector_' + t.id]} Züge` : ''}</span></button>`).join('')}</div>
-      <p class="vr-lbl">Gegner</p><div class="vr-modes">${[['easy', 'Computer: Anfänger'], ['hard', 'Computer: Profi'], ['three', 'Drei Computer'], ['duo', 'Zu zweit']].map(([m, l]) => `<button class="btn${m === mode ? ' on' : ''}" data-m="${m}">${l}</button>`).join('')}</div>
-      <button class="btn go" id="vrGo" style="margin-top:14px">Start!</button>`);
+      <p class="vr-lbl">Fahrer</p><div class="vr-seats">${vrSeats.map((k, i) => `<button class="vr-seat" data-s="${i}"><i style="background:${VR_COLORS[i]}"></i><span></span></button>`).join('')}</div>
+      <p class="vr-hint">Tippe auf einen Platz, um zwischen Mensch, Computer (Anfänger, Mittel, Profi) und frei zu wechseln. Alle Menschen spielen abwechselnd an diesem Gerät.</p>
+      <button class="btn go" id="vrGo" style="margin-top:10px">Start!</button>`);
+    // The first seat is never empty, and at least one person has to drive.
+    const kinds = ['human', 'easy', 'normal', 'hard', 'off'];
+    const seatsUi = () => {
+      $$('.vr-seat').forEach(b => { const k = vrSeats[+b.dataset.s]; $('span', b).textContent = VR_SEAT_LABEL[k]; b.classList.toggle('off', k === 'off'); });
+      const ok = vrSeats.includes('human');
+      $('#vrGo').disabled = !ok; $('#vrGo').textContent = ok ? 'Start!' : 'Mindestens ein Mensch muss mitfahren';
+    };
+    $$('.vr-seat').forEach(b => b.onclick = () => {
+      const i = +b.dataset.s, list = i === 0 ? kinds.slice(0, 4) : kinds;
+      vrSeats[i] = list[(list.indexOf(vrSeats[i]) + 1) % list.length]; Sound.click(); seatsUi();
+    });
+    seatsUi();
     $$('.vr-track').forEach(b => b.onclick = () => { trackIdx = +b.dataset.i; $$('.vr-track').forEach(x => x.classList.toggle('on', x === b)); Sound.click(); });
-    $$('.vr-modes .btn').forEach(b => b.onclick = () => { mode = b.dataset.m; $$('.vr-modes .btn').forEach(x => x.classList.toggle('on', x === b)); Sound.click(); });
-    $('#vrGo').onclick = () => start(trackIdx, mode);
+    $('#vrGo').onclick = () => start(trackIdx);
   };
 
   // Drawing: squared paper, the track in pencil, trails, cars and the choices.
@@ -6603,7 +6650,8 @@ function vectorGame(area, hud) {
     const { W, H } = view; if (!W) return;
     ctx.fillStyle = '#FBFAF4'; ctx.fillRect(0, 0, W, H);
     if (!T) return;
-    if (view.follow) {
+    if (view.manual) { /* the player is looking around */ }
+    else if (view.follow) {
       const c = anim.car || active();
       if (c) { view.tx = clamp(c.x + c.vx * .6, T.box.x0 + W / view.cell / 2 - 1, T.box.x1 - W / view.cell / 2 + 1); view.ty = clamp(c.y + c.vy * .6, T.box.y0 + H / view.cell / 2 - 1, T.box.y1 - H / view.cell / 2 + 1); }
       if (W / view.cell > T.box.x1 - T.box.x0) view.tx = (T.box.x0 + T.box.x1) / 2;
@@ -6690,7 +6738,21 @@ function vectorGame(area, hud) {
 
   // Input: the pad, a tap on a point, or the number keys like a number pad.
   el('vrPad').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) choose(+b.dataset.k); });
+  // Dragging with the mouse or a finger moves the view; a drag is not a tap on a point.
+  let drag = null, dragged = false;
+  cv.addEventListener('pointerdown', e => { if (!T) return; drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; dragged = false; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ } });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 6) return;
+    if (!dragged) { dragged = true; view.manual = true; el('vrHome').hidden = false; cv.classList.add('drag'); }
+    view.cx = clamp(drag.cx - dx / view.cell, T.box.x0, T.box.x1); view.cy = clamp(drag.cy - dy / view.cell, T.box.y0, T.box.y1);
+  });
+  const dragEnd = () => { drag = null; cv.classList.remove('drag'); };
+  cv.addEventListener('pointerup', dragEnd); cv.addEventListener('pointercancel', dragEnd);
+  cv.addEventListener('wheel', e => { if (!T) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
   cv.addEventListener('click', e => {
+    if (dragged) { dragged = false; return; }
     const car = active(); if (!car || !car.human || busy || over) return;
     const r = cv.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top);
     const o = options(car).filter(o => !o.blocked).sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))[0];
@@ -6698,7 +6760,10 @@ function vectorGame(area, hud) {
   });
   const key = e => { if (/^[1-9]$/.test(e.key)) { e.preventDefault(); choose(+e.key); } };
   addEventListener('keydown', key);
-  el('vrFit').onclick = () => { overview = !overview; fitCv(); };
+  el('vrFit').onclick = () => { overview = !overview; view.zoom = 0; release(); fitCv(); };
+  el('vrHome').onclick = () => { release(); fitCv(); };
+  el('vrZin').onclick = () => zoomBy(1.25);
+  el('vrZout').onclick = () => zoomBy(1 / 1.25);
   addEventListener('resize', fitCv);
   fitCv(); hud('Start'); raf = requestAnimationFrame(draw);
   menu();

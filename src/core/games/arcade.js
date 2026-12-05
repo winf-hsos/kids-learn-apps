@@ -55,7 +55,7 @@ const GAME_DEFS = {
     play: (area, hud) => memoryGame(area, hud),
   },
   vector: {
-    name: 'Vektor-Rennen', desc: 'Autorennen auf Karopapier: Du fährst mit Vektoren und darfst pro Zug nur um ein Kästchen beschleunigen, bremsen oder lenken. Vier Strecken, gegen den Computer oder zu zweit.',
+    name: 'Vektor-Rennen', desc: 'Autorennen auf Karopapier: Du fährst mit Vektoren und darfst pro Zug nur um ein Kästchen beschleunigen, bremsen oder lenken. Sechs Strecken, bis zu vier Fahrer, Menschen und Computer gemischt.',
     record: v => `${v} ${v === 1 ? 'Sieg' : 'Siege'} gegen den Computer`, badge: { id: 'vectorwin', name: 'Rennprofi', desc: 'Ein Vektor-Rennen gegen den Profi-Computer gewonnen' },
     play: (area, hud) => vectorGame(area, hud),
   },
