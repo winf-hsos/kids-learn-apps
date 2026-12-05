@@ -1,6 +1,6 @@
 // Shell UI: status bar, tab bar, learning path and the full-screen stage for levels.
 
-let tab = 'home';
+let tab = Cloud.parentMode ? 'arcade' : 'home';
 
 function renderStatus() {
   const ri = rankIndex(), cur = RANKS[ri], next = RANKS[ri + 1];

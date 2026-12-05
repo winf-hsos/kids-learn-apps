@@ -948,6 +948,11 @@ const Cloud = (() => {
   // The site root (/lernen/), seen from the start page, an app (apps/<id>/) or the dashboard (eltern/).
   const ROOT = location.pathname.replace(/(apps\/[^/]+\/|eltern\/).*$/, '').replace(/[^/]*$/, '');
   const inApp = () => typeof MANIFEST !== 'undefined' && !!MANIFEST.id;
+  // Parents' mode (apps/<id>/?eltern, linked from the dashboard): a parent signed in on the family
+  // page tries every game without stars or tickets. Its state stays on this device, apart from the
+  // children's, and nothing reaches the server or the day view.
+  // A function, because this file loads before the app defines MANIFEST.
+  const isParent = () => inApp() && new URLSearchParams(location.search).has('eltern');
 
   // ----- profiles ---------------------------------------------------------------
   const profiles = () => ls.get('kla:profiles', []);
@@ -1019,13 +1024,13 @@ const Cloud = (() => {
   const metaKey = () => `kla:p${profile().id}:${MANIFEST.id}:meta`;
   const meta = () => ls.get(metaKey(), { epoch: 0, rev: 0, dirty: false, applied: [] });
   const setMeta = m => ls.set(metaKey(), m);
-  const storeKey = base => profile() ? `kla:p${profile().id}:${MANIFEST.id}` : base;
-  const summaryKey = id => profile() ? `kla:p${profile().id}:summary:${id}` : `kla:summary:${id}`;
+  const storeKey = base => isParent() ? `kla:parent:${MANIFEST.id}` : profile() ? `kla:p${profile().id}:${MANIFEST.id}` : base;
+  const summaryKey = id => isParent() ? `kla:parent:summary:${id}` : profile() ? `kla:p${profile().id}:summary:${id}` : `kla:summary:${id}`;
   let quiet = false, version = 0, timer = 0, busy = false, again = false;
 
   // The engine calls this after every local save.
   function saved() {
-    if (quiet || !inApp() || !profile()) return;
+    if (quiet || isParent() || !inApp() || !profile()) return;
     version++;
     const m = meta(); if (!m.dirty) { m.dirty = true; setMeta(m); }
     clearTimeout(timer); timer = setTimeout(push, 1500);
@@ -1104,7 +1109,7 @@ const Cloud = (() => {
   const queueKey = () => `kla:p${profile().id}:queue`;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   function event(kind, data) {
-    if (!profile() || !inApp()) return;
+    if (isParent() || !profile() || !inApp()) return;
     const q = ls.get(queueKey(), []);
     q.push({ id: uid(), app: MANIFEST.id, ts: new Date().toISOString(), kind, data });
     ls.set(queueKey(), q.slice(-3000));
@@ -1178,11 +1183,22 @@ const Cloud = (() => {
 
   // Called by the engine before it loads the state: without a signed-in child, go sign in.
   function requireProfile() {
-    if (profile()) return true;
+    if (isParent() || profile()) return true;
     location.replace(ROOT);
     return false;
   }
+  // The parents' mode only opens for a parent signed in on the family page (same cookie as the dashboard).
+  async function checkParent() {
+    let ok = false;
+    try { ok = (await fetch(ROOT + 'api/parent/me', { credentials: 'same-origin' })).ok; } catch (e) { /* offline */ }
+    if (ok) return;
+    const d = document.createElement('div');
+    d.id = 'cloudLock'; d.className = 'cloud-lock';
+    d.innerHTML = `<div class="cloud-lock-box">${ICON.lock}<h2>Nur für Eltern</h2><p>Der Elternmodus öffnet sich nur, wenn du auf der Familienseite als Elternteil angemeldet bist. Melde dich dort an und öffne den Link aus dem Eltern-Dashboard noch einmal.</p><a class="btn primary" href="/">Zur Familienseite</a></div>`;
+    document.body.appendChild(d);
+  }
   function start() {
+    if (isParent()) { checkParent(); return; }
     if (!inApp() || !profile()) return;
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
     setInterval(tick, 5000);
@@ -1196,7 +1212,7 @@ const Cloud = (() => {
   }
 
   return {
-    ROOT, profiles, profile, setActive, removeProfile, saveProfile, login, family, familyCached, api, requireProfile, start,
+    ROOT, get parentMode() { return isParent(); }, profiles, profile, setActive, removeProfile, saveProfile, login, family, familyCached, api, requireProfile, start,
     storeKey, summaryKey, saved, event, wrongOf, mayPlay, gameStarted, gameEnded, chipHtml, info, CLOCK,
   };
 })();
@@ -1846,7 +1862,8 @@ const APP = {
 
 // Reward mini-games: registry, shared game stage and helpers. Each game gets a
 // full-screen stage and returns a cleanup function. Apps pick games and star
-// thresholds in APP.games and may override name and desc there.
+// thresholds in APP.games and may override name and desc there. Games marked trivia need
+// the app's trivia pack (APP.trivia).
 
 const GAME_DEFS = {
   runner: {
@@ -1862,7 +1879,7 @@ const GAME_DEFS = {
   penalty: {
     name: 'Elfmeter-Quiz', desc: 'Schwere Fußballfrage richtig? Dann darfst du schießen. 5 Elfer gegen den Torwart.',
     record: v => `Rekord: ${v}/5 Tore`, badge: { id: 'penalty5', name: 'Elfmeterkönig', desc: '5 von 5 Elfmetern verwandelt' },
-    play: (area, hud) => penaltyGame(area, hud),
+    play: (area, hud) => penaltyGame(area, hud), trivia: true,
   },
   kickups: {
     name: 'Keepy-Uppy', desc: 'Halte den Ball in der Luft. Wie viele Kontakte schaffst du?',
@@ -1872,7 +1889,7 @@ const GAME_DEFS = {
   proquiz: {
     name: 'Fußball-Experte', desc: '10 knallharte Fragen auf Zeit. Nur echte Experten schaffen 8.',
     record: v => `Rekord: ${v}/10`, badge: { id: 'expert8', name: 'Fußball-Experte', desc: 'Mindestens 8 von 10 im Experten-Quiz' },
-    play: (area, hud) => proQuizGame(area, hud),
+    play: (area, hud) => proQuizGame(area, hud), trivia: true,
   },
   keeper: {
     name: 'Torwart-Reflex', desc: 'Du stehst im Tor. Flieg in die richtige Ecke, bevor der Ball drin ist. Jeder Schuss wird schneller.',
@@ -1887,7 +1904,7 @@ const GAME_DEFS = {
   blitz: {
     name: 'Fußball-Blitz', desc: '60 Sekunden: Stimmt die Antwort oder nicht? Wisch schnell, jeder Fehler kostet Zeit.',
     record: v => `Rekord: ${v} richtig`, badge: { id: 'blitz20', name: 'Blitzmerker', desc: '20 richtige Antworten im Fußball-Blitz' },
-    play: (area, hud) => blitzGame(area, hud),
+    play: (area, hud) => blitzGame(area, hud), trivia: true,
   },
   jet: {
     name: 'Himmelsjäger', desc: '3D-Luftkampf aus dem Cockpit: Hol die KI-Drohnen mit Bordkanone und Raketen vom Himmel. Jede Welle wird schwerer.',
@@ -2083,7 +2100,12 @@ const RANKS = APP.ranks || [
   { xp: 0, name: 'Neuling' }, { xp: 150, name: 'Entdecker' }, { xp: 400, name: 'Durchstarter' },
   { xp: 800, name: 'Könner' }, { xp: 1300, name: 'Profi' }, { xp: 2000, name: 'Meister' }, { xp: 3000, name: 'Legende' },
 ];
-const GAMES = (APP.games || []).map(g => ({ ...GAME_DEFS[g.id], ...g }));
+// In the parents' mode (see cloud.js) every game is there and free of stars, also those this
+// app does not offer; the app's own games come first.
+const GAMES = (Cloud.parentMode
+  ? [...(APP.games || []), ...Object.keys(GAME_DEFS).filter(id => !(APP.games || []).some(g => g.id === id)).map(id => ({ id }))]
+    .filter(g => !GAME_DEFS[g.id].trivia || (APP.trivia && APP.trivia.length)).map(g => ({ ...g, stars: 0 }))
+  : APP.games || []).map(g => ({ ...GAME_DEFS[g.id], ...g }));
 const PRAISE = APP.praise || ['Richtig!', 'Volltreffer!', 'Stark!', 'Genau so!', 'Top!', 'Wie ein Profi!', 'Sauber!', 'Klasse!'];
 const examName = EXAM ? EXAM.kind : 'Prüfung';
 // German articles for the exam name, from manifest exam.gender (f: die Klassenarbeit, m: der Vokabeltest).
@@ -2304,7 +2326,7 @@ function noteFixed(ref) { if (ref && state.mistakes[ref]) { delete state.mistake
 
 // Shell UI: status bar, tab bar, learning path and the full-screen stage for levels.
 
-let tab = 'home';
+let tab = Cloud.parentMode ? 'arcade' : 'home';
 
 function renderStatus() {
   const ri = rankIndex(), cur = RANKS[ri], next = RANKS[ri + 1];
@@ -3539,6 +3561,9 @@ function cheatHtml() {
 
 function arcadeHtml() {
   if (!GAMES.length) return `<h2 class="section-title">Arcade</h2><p class="lead">In dieser App gibt es noch keine Spiele.</p>`;
+  if (Cloud.parentMode) return `<h2 class="section-title">Arcade für Eltern</h2><p class="lead">Im Elternmodus sind alle Spiele ohne Sterne und Tickets freigeschaltet, auch die, die es in dieser App für die Kinder nicht gibt. Rekorde und Abzeichen bleiben auf diesem Gerät und landen nicht im Spielstand der Kinder.</p>
+  <div class="games">${GAMES.map(g => `<button class="game" data-game="${g.id}"><div class="thumb">${gameThumb(g.id)}</div><div class="body"><h3>${g.name}</h3><p>${g.desc}</p>
+    <div class="meta"><span>${g.record(state.games[g.id] || 0)}</span><span>${(APP.games || []).some(x => x.id === g.id) ? `für Kinder ab ${APP.games.find(x => x.id === g.id).stars} Sternen` : 'nicht in dieser App'}</span></div></div></button>`).join('')}</div>`;
   const ts = totalStars(), next = GAMES.find(g => g.stars > ts);
   return `<h2 class="section-title">Arcade</h2><p class="lead">Hier gibt es die Belohnung fürs Lernen, und ${GAMES.some(g => g.free) ? 'fast ' : ''}jedes Spiel kostet ein Ticket. Ein Ticket bekommst du für je ${STARS_PER_TICKET} neue Sterne, für jede komplette Welt, fürs Tagesziel${APP.exam ? ` und für ${examArt.good} Probe-${examName}` : ''}. Mehr als ${TICKET_CAP} Tickets kannst du nicht ansparen.</p>
   <div class="ticketbar">${ICON.ticket}<div><b>${state.tickets} Ticket${state.tickets === 1 ? '' : 's'}</b><p>Du hast ${ts} ${ts === 1 ? 'Stern' : 'Sterne'}. Noch ${STARS_PER_TICKET - (state.starBank || 0)} neue ${STARS_PER_TICKET - (state.starBank || 0) === 1 ? 'Stern' : 'Sterne'} bis zum nächsten Ticket. ${next ? `Nächstes Spiel ab ${next.stars} Sternen.` : 'Alle Spiele sind freigeschaltet!'}</p></div></div>
@@ -3552,7 +3577,7 @@ function arcadeHtml() {
 function tryGame(id) {
   const g = GAMES.find(x => x.id === id);
   if (totalStars() < g.stars) { Sound.wrong(); toast('Noch gesperrt', `Sammle ${g.stars} Sterne im Lernpfad${TRAINER ? ` oder im ${TRAINER.title}` : ''}.`, ICON.lock); return; }
-  if (!g.free) {
+  if (!g.free && !Cloud.parentMode) {
     if (state.tickets < 1) { Sound.wrong(); toast('Keine Tickets', `Hol dir neue Sterne im Lernpfad, für je ${STARS_PER_TICKET} gibt es ein Ticket.`, ICON.ticket); return; }
     state.tickets--; save(); renderStatus();
   }
@@ -6015,7 +6040,7 @@ function boot() {
   document.documentElement.lang = 'de';
   touchDaily(); save();
   render();
-  if (!state.seenIntro) {
+  if (!state.seenIntro && !Cloud.parentMode) {
     state.seenIntro = true; save();
     const intro = APP.intro || {};
     const when = examDay && daysUntil(EXAM.date) >= 0 ? ` für ${examArt.acc} ${EXAM.kind} am ${examDay}` : '';

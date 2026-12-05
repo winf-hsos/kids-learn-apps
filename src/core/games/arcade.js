@@ -1,6 +1,7 @@
 // Reward mini-games: registry, shared game stage and helpers. Each game gets a
 // full-screen stage and returns a cleanup function. Apps pick games and star
-// thresholds in APP.games and may override name and desc there.
+// thresholds in APP.games and may override name and desc there. Games marked trivia need
+// the app's trivia pack (APP.trivia).
 
 const GAME_DEFS = {
   runner: {
@@ -16,7 +17,7 @@ const GAME_DEFS = {
   penalty: {
     name: 'Elfmeter-Quiz', desc: 'Schwere Fußballfrage richtig? Dann darfst du schießen. 5 Elfer gegen den Torwart.',
     record: v => `Rekord: ${v}/5 Tore`, badge: { id: 'penalty5', name: 'Elfmeterkönig', desc: '5 von 5 Elfmetern verwandelt' },
-    play: (area, hud) => penaltyGame(area, hud),
+    play: (area, hud) => penaltyGame(area, hud), trivia: true,
   },
   kickups: {
     name: 'Keepy-Uppy', desc: 'Halte den Ball in der Luft. Wie viele Kontakte schaffst du?',
@@ -26,7 +27,7 @@ const GAME_DEFS = {
   proquiz: {
     name: 'Fußball-Experte', desc: '10 knallharte Fragen auf Zeit. Nur echte Experten schaffen 8.',
     record: v => `Rekord: ${v}/10`, badge: { id: 'expert8', name: 'Fußball-Experte', desc: 'Mindestens 8 von 10 im Experten-Quiz' },
-    play: (area, hud) => proQuizGame(area, hud),
+    play: (area, hud) => proQuizGame(area, hud), trivia: true,
   },
   keeper: {
     name: 'Torwart-Reflex', desc: 'Du stehst im Tor. Flieg in die richtige Ecke, bevor der Ball drin ist. Jeder Schuss wird schneller.',
@@ -41,7 +42,7 @@ const GAME_DEFS = {
   blitz: {
     name: 'Fußball-Blitz', desc: '60 Sekunden: Stimmt die Antwort oder nicht? Wisch schnell, jeder Fehler kostet Zeit.',
     record: v => `Rekord: ${v} richtig`, badge: { id: 'blitz20', name: 'Blitzmerker', desc: '20 richtige Antworten im Fußball-Blitz' },
-    play: (area, hud) => blitzGame(area, hud),
+    play: (area, hud) => blitzGame(area, hud), trivia: true,
   },
   jet: {
     name: 'Himmelsjäger', desc: '3D-Luftkampf aus dem Cockpit: Hol die KI-Drohnen mit Bordkanone und Raketen vom Himmel. Jede Welle wird schwerer.',

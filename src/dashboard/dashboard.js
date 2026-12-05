@@ -159,6 +159,7 @@ function appRow(c, a) {
       <button class="btn small" data-op="goal">Tagesziel${a.dailyGoal ? ` (${a.dailyGoal} XP)` : ''}</button>
       <button class="btn small" data-op="reset">Zurücksetzen</button>
       <button class="btn small" data-op="log">Protokoll löschen</button>
+      <a class="btn small" href="${ROOT}apps/${a.id}/?eltern" target="_blank" rel="noopener">Alle Spiele testen</a>
     </div></div>`;
 }
 

@@ -16,6 +16,11 @@ const Cloud = (() => {
   // The site root (/lernen/), seen from the start page, an app (apps/<id>/) or the dashboard (eltern/).
   const ROOT = location.pathname.replace(/(apps\/[^/]+\/|eltern\/).*$/, '').replace(/[^/]*$/, '');
   const inApp = () => typeof MANIFEST !== 'undefined' && !!MANIFEST.id;
+  // Parents' mode (apps/<id>/?eltern, linked from the dashboard): a parent signed in on the family
+  // page tries every game without stars or tickets. Its state stays on this device, apart from the
+  // children's, and nothing reaches the server or the day view.
+  // A function, because this file loads before the app defines MANIFEST.
+  const isParent = () => inApp() && new URLSearchParams(location.search).has('eltern');
 
   // ----- profiles ---------------------------------------------------------------
   const profiles = () => ls.get('kla:profiles', []);
@@ -87,13 +92,13 @@ const Cloud = (() => {
   const metaKey = () => `kla:p${profile().id}:${MANIFEST.id}:meta`;
   const meta = () => ls.get(metaKey(), { epoch: 0, rev: 0, dirty: false, applied: [] });
   const setMeta = m => ls.set(metaKey(), m);
-  const storeKey = base => profile() ? `kla:p${profile().id}:${MANIFEST.id}` : base;
-  const summaryKey = id => profile() ? `kla:p${profile().id}:summary:${id}` : `kla:summary:${id}`;
+  const storeKey = base => isParent() ? `kla:parent:${MANIFEST.id}` : profile() ? `kla:p${profile().id}:${MANIFEST.id}` : base;
+  const summaryKey = id => isParent() ? `kla:parent:summary:${id}` : profile() ? `kla:p${profile().id}:summary:${id}` : `kla:summary:${id}`;
   let quiet = false, version = 0, timer = 0, busy = false, again = false;
 
   // The engine calls this after every local save.
   function saved() {
-    if (quiet || !inApp() || !profile()) return;
+    if (quiet || isParent() || !inApp() || !profile()) return;
     version++;
     const m = meta(); if (!m.dirty) { m.dirty = true; setMeta(m); }
     clearTimeout(timer); timer = setTimeout(push, 1500);
@@ -172,7 +177,7 @@ const Cloud = (() => {
   const queueKey = () => `kla:p${profile().id}:queue`;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   function event(kind, data) {
-    if (!profile() || !inApp()) return;
+    if (isParent() || !profile() || !inApp()) return;
     const q = ls.get(queueKey(), []);
     q.push({ id: uid(), app: MANIFEST.id, ts: new Date().toISOString(), kind, data });
     ls.set(queueKey(), q.slice(-3000));
@@ -246,11 +251,22 @@ const Cloud = (() => {
 
   // Called by the engine before it loads the state: without a signed-in child, go sign in.
   function requireProfile() {
-    if (profile()) return true;
+    if (isParent() || profile()) return true;
     location.replace(ROOT);
     return false;
   }
+  // The parents' mode only opens for a parent signed in on the family page (same cookie as the dashboard).
+  async function checkParent() {
+    let ok = false;
+    try { ok = (await fetch(ROOT + 'api/parent/me', { credentials: 'same-origin' })).ok; } catch (e) { /* offline */ }
+    if (ok) return;
+    const d = document.createElement('div');
+    d.id = 'cloudLock'; d.className = 'cloud-lock';
+    d.innerHTML = `<div class="cloud-lock-box">${ICON.lock}<h2>Nur für Eltern</h2><p>Der Elternmodus öffnet sich nur, wenn du auf der Familienseite als Elternteil angemeldet bist. Melde dich dort an und öffne den Link aus dem Eltern-Dashboard noch einmal.</p><a class="btn primary" href="/">Zur Familienseite</a></div>`;
+    document.body.appendChild(d);
+  }
   function start() {
+    if (isParent()) { checkParent(); return; }
     if (!inApp() || !profile()) return;
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(t => addEventListener(t, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
     setInterval(tick, 5000);
@@ -264,7 +280,7 @@ const Cloud = (() => {
   }
 
   return {
-    ROOT, profiles, profile, setActive, removeProfile, saveProfile, login, family, familyCached, api, requireProfile, start,
+    ROOT, get parentMode() { return isParent(); }, profiles, profile, setActive, removeProfile, saveProfile, login, family, familyCached, api, requireProfile, start,
     storeKey, summaryKey, saved, event, wrongOf, mayPlay, gameStarted, gameEnded, chipHtml, info, CLOCK,
   };
 })();

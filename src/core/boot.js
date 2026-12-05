@@ -4,7 +4,7 @@ function boot() {
   document.documentElement.lang = 'de';
   touchDaily(); save();
   render();
-  if (!state.seenIntro) {
+  if (!state.seenIntro && !Cloud.parentMode) {
     state.seenIntro = true; save();
     const intro = APP.intro || {};
     const when = examDay && daysUntil(EXAM.date) >= 0 ? ` für ${examArt.acc} ${EXAM.kind} am ${examDay}` : '';

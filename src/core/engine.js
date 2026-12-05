@@ -12,7 +12,12 @@ const RANKS = APP.ranks || [
   { xp: 0, name: 'Neuling' }, { xp: 150, name: 'Entdecker' }, { xp: 400, name: 'Durchstarter' },
   { xp: 800, name: 'Könner' }, { xp: 1300, name: 'Profi' }, { xp: 2000, name: 'Meister' }, { xp: 3000, name: 'Legende' },
 ];
-const GAMES = (APP.games || []).map(g => ({ ...GAME_DEFS[g.id], ...g }));
+// In the parents' mode (see cloud.js) every game is there and free of stars, also those this
+// app does not offer; the app's own games come first.
+const GAMES = (Cloud.parentMode
+  ? [...(APP.games || []), ...Object.keys(GAME_DEFS).filter(id => !(APP.games || []).some(g => g.id === id)).map(id => ({ id }))]
+    .filter(g => !GAME_DEFS[g.id].trivia || (APP.trivia && APP.trivia.length)).map(g => ({ ...g, stars: 0 }))
+  : APP.games || []).map(g => ({ ...GAME_DEFS[g.id], ...g }));
 const PRAISE = APP.praise || ['Richtig!', 'Volltreffer!', 'Stark!', 'Genau so!', 'Top!', 'Wie ein Profi!', 'Sauber!', 'Klasse!'];
 const examName = EXAM ? EXAM.kind : 'Prüfung';
 // German articles for the exam name, from manifest exam.gender (f: die Klassenarbeit, m: der Vokabeltest).

@@ -782,6 +782,9 @@ button.tile:hover { border-color: var(--accent); }
 .dash-ask input, .dash-ask select { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); min-width: 0; }
 .dash-ask .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 
+/* Links that look like buttons (e.g. "Alle Spiele testen"). */
+.dash-row a.btn { text-decoration: none; }
+
 </style>
 </head>
 <body>
@@ -1120,6 +1123,7 @@ function appRow(c, a) {
       <button class="btn small" data-op="goal">Tagesziel${a.dailyGoal ? ` (${a.dailyGoal} XP)` : ''}</button>
       <button class="btn small" data-op="reset">Zurücksetzen</button>
       <button class="btn small" data-op="log">Protokoll löschen</button>
+      <a class="btn small" href="${ROOT}apps/${a.id}/?eltern" target="_blank" rel="noopener">Alle Spiele testen</a>
     </div></div>`;
 }
 
