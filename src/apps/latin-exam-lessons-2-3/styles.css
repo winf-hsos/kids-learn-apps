@@ -55,3 +55,17 @@ h1, h2, h3 { font-weight: 700; letter-spacing: .02em; }
 
 /* The given part of a form whose ending is missing ("serva…") */
 .type-word .la-head { font-family: var(--f-word); color: var(--pen); }
+
+/* Declension table on the learn card of the noun world (worksheet "Deklinationen") */
+.dtab-wrap { overflow-x: auto; }
+.dtab { font-size: 15px; }
+.dtab th { text-align: left; font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 4px; border-bottom: 2px solid var(--line); line-height: 1.2; }
+.dtab th small { display: block; font-weight: 400; margin-top: 0; }
+.dtab td { padding: 6px 4px; }
+.dtab td:first-child { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+.dtab td.la { font-family: var(--f-word); font-weight: 700; color: var(--pen); }
+
+/* Latin texts to translate: numbered sentences and the list of names */
+.la-text { font-family: var(--f-word); font-size: 19px; line-height: 1.6; color: var(--pen); text-align: left; margin-top: 8px; }
+.la-text sup { font-family: var(--f-body, inherit); font-size: 11px; color: var(--ink-soft); margin-right: 2px; }
+.la-names { margin-top: 8px; font-size: 14px; color: var(--ink-soft); text-align: left; }

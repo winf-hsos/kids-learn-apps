@@ -210,6 +210,10 @@ function itemFromRef(ref) {
   const lv = WORLDS[t].levels[+l]; if (!lv || !QUIZ_TYPES[lv.type]) return null;
   return QUIZ_TYPES[lv.type].item(lv, key, ref);
 }
+// Drops mistakes whose level was rebuilt or removed, so the Fehlerkiste never counts questions it cannot ask.
+function pruneMistakes() {
+  Object.keys(state.mistakes).forEach(ref => { let it = null; try { it = itemFromRef(ref); } catch (e) { it = null; } if (!it) delete state.mistakes[ref]; });
+}
 function quizItems(t, l) {
   const lv = WORLDS[t].levels[l], id = WORLDS[t].id, qt = QUIZ_TYPES[lv.type];
   return shuffle(qt.keys(lv)).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);

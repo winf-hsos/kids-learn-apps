@@ -4,13 +4,13 @@
   "school": "Gymnasium",
   "subject": "Latein",
   "grade": "Klasse 6",
-  "about": "Vokabeln aus Lektion 2 und 3, Personalendungen, Stamm und Aussprechvokal, esse, Personalpronomen, adverbiale Bestimmung der Richtung und die villa rustica",
+  "about": "Vokabeln von Salve bis Lektion 3, Nominativ und Akkusativ Plural, Neutrum, Vokativ, Personalendungen und Konjugationsschema, esse, Personalpronomen, Richtungsangabe und Übersetzen, mit einer Probearbeit in zwei Teilen wie die echte",
   "storeKey": "kla:latin-exam-lessons-2-3",
   "exam": {
     "kind": "Klassenarbeit",
     "gender": "f",
     "date": "2026-12-07",
-    "topics": "Vokabeln aus Lektion 2 und 3, Personalendungen, Stamm und Aussprechvokal, esse, Personalpronomen, adverbiale Bestimmung der Richtung, villa rustica"
+    "topics": "Übersetzung eines lateinischen Textes und Aufgaben zur Grammatik, Salve bis Lektion 3"
   },
   "packs": ["football"],
   "modules": ["latin"],

@@ -648,6 +648,13 @@ button.tile:hover { border-color: var(--accent); }
 .cloud-lock-box > svg { width: 56px; height: 56px; color: var(--ink-soft); }
 .cloud-lock-box p { margin: 0 0 6px; color: var(--ink-soft); }
 
+/* Mock exam in two parts: one card per part on the start screen */
+.exam-parts { display: grid; gap: 10px; max-width: 520px; margin: 16px auto 0; text-align: left; }
+.exam-parts > div { background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+.exam-parts b { display: block; font-family: var(--f-display); font-size: 18px; }
+.exam-parts span { display: inline-block; margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--pen, var(--accent)); }
+.exam-parts p { margin: 6px 0 0; font-size: 15px; color: var(--ink-soft); }
+
 /* Parents' dashboard. Builds on core/core.css (tokens, graph paper, buttons, modal). */
 .app.dash { padding-block: 0 60px; }
 .dash-head { margin-top: 28px; padding: 20px 22px 18px 26px; border-radius: 18px; background: var(--card); border: 3px solid var(--ink); box-shadow: var(--shadow); position: relative; overflow: hidden; }

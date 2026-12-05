@@ -1,41 +1,58 @@
-// Learning content for a grade 6 Latin class test on lessons 2 and 3 of the
-// textbook: the vocabulary of both lessons (pages 152-155, with the verbs from
-// "Salve" and lesson 1 that lesson 2 lists) and the grammar of lesson 3 as the
-// self-check sheet orders it: personal endings, stem, Aussprechvokal and ending,
-// esse, personal pronouns, the adverbial of direction and the villa rustica.
+// Learning content for a grade 6 Latin class test on "Salve" and lessons 1-3 of
+// the textbook, scoped by the teacher's topic list: the vocabulary of all four
+// units with the middle column, nominative and accusative plural, neuter nouns,
+// the vocative, verbs in all persons with the conjugation scheme, esse, personal
+// pronouns, the adverbial of direction and translating a text. The test has two
+// parts, a translation and grammar tasks, and the mock test follows that order.
 // UI text is German on purpose. Every world starts with questions (with hints);
 // the learn cards stay available to read up on, outside the star logic.
-// The sentences are written for this app, not copied from the book.
+// The sentences and texts are written for this app, not copied from the book.
 
 // ---------------------------------------------------------------------------
 // Nouns: nominative (la), the book's middle column (acc) with gender (g),
-// German meanings (de), a memory tip and a tip for the accusative.
+// declension (d), nominative and accusative plural (pl), German meanings (de),
+// a memory tip and a tip for the accusative. Nouns from "Salve" (midG) have
+// only the gender in the book's middle column; their accusative follows the
+// note on page 151.
 // ---------------------------------------------------------------------------
 const NEUTER_TIP = 'Neutrum: Der Akkusativ sieht aus wie der Nominativ.';
 const NOUNS = {
+  // "Salve" and lesson 1, pages 150-151
+  pater: { la: 'pater', acc: 'patrem', g: 'm.', d: 'kons', pl: ['patrēs', 'patrēs'], midG: true, de: ['Vater'], tip: 'Englisch „father“, und der „Pate“ steckt auch darin.', accTip: 'Das e fällt weg: patrem.' },
+  mater: { la: 'māter', acc: 'mātrem', g: 'f.', d: 'kons', pl: ['mātrēs', 'mātrēs'], midG: true, de: ['Mutter'], tip: 'Englisch „mother“, und „maternal“ heißt mütterlich.', accTip: 'Das e fällt weg: mātrem.' },
+  filius: { la: 'fīlius', acc: 'fīlium', g: 'm.', d: 'o', pl: ['fīliī', 'fīliōs'], midG: true, de: ['Sohn'], tip: 'Fīlius und fīlia gehören zusammen wie Sohn und Tochter.', accTip: 'Wörter auf -us bekommen im Akkusativ -um.' },
+  filia: { la: 'fīlia', acc: 'fīliam', g: 'f.', d: 'a', pl: ['fīliae', 'fīliās'], midG: true, de: ['Tochter'], tip: 'Fīlia und fīlius gehören zusammen wie Tochter und Sohn.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  avus: { la: 'avus', acc: 'avum', g: 'm.', d: 'o', pl: ['avī', 'avōs'], midG: true, de: ['Großvater'], tip: 'Der älteste Mann der Familie.', accTip: 'Wörter auf -us bekommen im Akkusativ -um.' },
+  servus: { la: 'servus', acc: 'servum', g: 'm.', d: 'o', pl: ['servī', 'servōs'], midG: true, de: ['Sklave'], tip: 'Englisch „to serve“ (bedienen).', accTip: 'Wörter auf -us bekommen im Akkusativ -um.' },
+  serva: { la: 'serva', acc: 'servam', g: 'f.', d: 'a', pl: ['servae', 'servās'], midG: true, de: ['Sklavin'], tip: 'Die weibliche Form von servus.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  catella: { la: 'catella', acc: 'catellam', g: 'f.', d: 'a', pl: ['catellae', 'catellās'], midG: true, de: ['Hündchen'], tip: 'Ein kleiner Hund, der in der Familie lebt.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  dominus: { la: 'dominus', acc: 'dominum', g: 'm.', d: 'o', pl: ['dominī', 'dominōs'], midG: true, de: ['Herr', 'Hausherr'], tip: 'Denk an „dominieren“ und „dominant“: Der Herr bestimmt.', accTip: 'Wörter auf -us bekommen im Akkusativ -um.' },
+  domina: { la: 'domina', acc: 'dominam', g: 'f.', d: 'a', pl: ['dominae', 'dominās'], midG: true, de: ['Herrin'], tip: 'Die weibliche Form von dominus.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  familia: { la: 'familia', acc: 'familiam', g: 'f.', d: 'a', pl: ['familiae', 'familiās'], de: ['Hausgemeinschaft'], alt: ['Familie'], tip: 'Dazu gehörten bei den Römern auch die Sklaven.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  clamor: { la: 'clāmor', acc: 'clāmōrem', g: 'm.', d: 'kons', pl: ['clāmōrēs', 'clāmōrēs'], de: ['Lärm', 'Krach', 'Geschrei'], tip: 'Verwandt mit clāmāre (rufen).', accTip: 'Der Akkusativ endet auf -em, das o davor wird lang.' },
   // Lesson 2, pages 152-153
-  soror: { la: 'soror', acc: 'sorōrem', g: 'f.', de: ['Schwester'], tip: 'Klingt ein bisschen wie englisch „sister“.', accTip: 'Der Akkusativ endet auf -em, und das o davor wird lang: sorōrem.' },
-  puer: { la: 'puer', acc: 'puerum', g: 'm.', de: ['Kind', 'Junge'], tip: 'Puella ist das Mädchen, puer das Gegenstück.', accTip: 'Hänge -um an.' },
-  puella: { la: 'puella', acc: 'puellam', g: 'f.', de: ['Mädchen'], tip: 'Das Gegenstück zu puer, dem Jungen.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
-  frater: { la: 'frāter', acc: 'frātrem', g: 'm.', de: ['Bruder'], tip: 'Klingt wie englisch „brother“, und denk an „fraternité“.', accTip: 'Das e fällt weg: frātrem.' },
-  vir: { la: 'vir', acc: 'virum', g: 'm.', de: ['Mann'], tip: 'Ein erwachsener Mensch, kein Kind und keine Frau.', accTip: 'Hänge -um an.' },
-  liberi: { la: 'līberī', acc: 'līberōs', g: 'm. Pl.', de: ['Kinder'], tip: 'Dieses Wort kommt nur im Plural vor. Gemeint sind die Kinder einer Familie.', accTip: 'Nur Plural: Aus -ī wird im Akkusativ -ōs.', note: 'kommt nur im Plural vor' },
-  parentes: { la: 'parentēs', acc: 'parentēs', g: 'm. Pl.', de: ['Eltern'], tip: 'Englisch „parents“.', accTip: 'Nur Plural, und der Akkusativ sieht aus wie der Nominativ.', note: 'nur Plural; englisch parents' },
-  atrium: { la: 'ātrium', acc: 'ātrium', g: 'n.', de: ['Atrium'], tip: 'Das Wort gibt es auch im Deutschen: die große Halle eines römischen Hauses.', accTip: NEUTER_TIP },
-  peristylium: { la: 'peristȳlium', acc: 'peristȳlium', g: 'n.', de: ['Peristyl'], tip: 'Der Innenhof mit Säulengang im römischen Haus, auf Deutsch fast gleich.', accTip: NEUTER_TIP },
-  culina: { la: 'culīna', acc: 'culīnam', g: 'f.', de: ['Küche'], tip: 'Denk an „kulinarisch“.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
-  otium: { la: 'ōtium', acc: 'ōtium', g: 'n.', de: ['Ruhe', 'Freizeit'], tip: 'Das Gegenteil von Arbeit.', accTip: NEUTER_TIP },
-  officium: { la: 'officium', acc: 'officium', g: 'n.', de: ['Pflicht'], tip: 'Englisch „office“ (Büro): Dort erfüllt man seine Pflicht.', accTip: NEUTER_TIP, note: 'englisch office (Büro)' },
-  labor: { la: 'labor', acc: 'labōrem', g: 'm.', de: ['Mühe', 'Arbeit'], tip: 'Davon kommt das (Chemie-)Labor.', accTip: 'Der Akkusativ endet auf -em, das o davor wird lang.', note: 'davon kommt das Labor' },
+  soror: { la: 'soror', acc: 'sorōrem', g: 'f.', d: 'kons', pl: ['sorōrēs', 'sorōrēs'], de: ['Schwester'], tip: 'Klingt ein bisschen wie englisch „sister“.', accTip: 'Der Akkusativ endet auf -em, und das o davor wird lang: sorōrem.' },
+  puer: { la: 'puer', acc: 'puerum', g: 'm.', d: 'o', pl: ['puerī', 'puerōs'], de: ['Kind', 'Junge'], tip: 'Puella ist das Mädchen, puer das Gegenstück.', accTip: 'Hänge -um an.' },
+  puella: { la: 'puella', acc: 'puellam', g: 'f.', d: 'a', pl: ['puellae', 'puellās'], de: ['Mädchen'], tip: 'Das Gegenstück zu puer, dem Jungen.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  frater: { la: 'frāter', acc: 'frātrem', g: 'm.', d: 'kons', pl: ['frātrēs', 'frātrēs'], de: ['Bruder'], tip: 'Klingt wie englisch „brother“, und denk an „fraternité“.', accTip: 'Das e fällt weg: frātrem.' },
+  vir: { la: 'vir', acc: 'virum', g: 'm.', d: 'o', pl: ['virī', 'virōs'], de: ['Mann'], tip: 'Ein erwachsener Mensch, kein Kind und keine Frau.', accTip: 'Hänge -um an.' },
+  liberi: { la: 'līberī', acc: 'līberōs', g: 'm. Pl.', d: 'o', de: ['Kinder'], tip: 'Dieses Wort kommt nur im Plural vor. Gemeint sind die Kinder einer Familie.', accTip: 'Nur Plural: Aus -ī wird im Akkusativ -ōs.', note: 'kommt nur im Plural vor' },
+  parentes: { la: 'parentēs', acc: 'parentēs', g: 'm. Pl.', d: 'kons', de: ['Eltern'], tip: 'Englisch „parents“.', accTip: 'Nur Plural, und der Akkusativ sieht aus wie der Nominativ.', note: 'nur Plural; englisch parents' },
+  atrium: { la: 'ātrium', acc: 'ātrium', g: 'n.', d: 'o', pl: ['ātria', 'ātria'], de: ['Atrium'], tip: 'Das Wort gibt es auch im Deutschen: die große Halle eines römischen Hauses.', accTip: NEUTER_TIP },
+  peristylium: { la: 'peristȳlium', acc: 'peristȳlium', g: 'n.', d: 'o', pl: ['peristȳlia', 'peristȳlia'], de: ['Peristyl'], tip: 'Der Innenhof mit Säulengang im römischen Haus, auf Deutsch fast gleich.', accTip: NEUTER_TIP },
+  culina: { la: 'culīna', acc: 'culīnam', g: 'f.', d: 'a', pl: ['culīnae', 'culīnās'], de: ['Küche'], tip: 'Denk an „kulinarisch“.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  otium: { la: 'ōtium', acc: 'ōtium', g: 'n.', d: 'o', pl: ['ōtia', 'ōtia'], de: ['Ruhe', 'Freizeit'], tip: 'Das Gegenteil von Arbeit.', accTip: NEUTER_TIP },
+  officium: { la: 'officium', acc: 'officium', g: 'n.', d: 'o', pl: ['officia', 'officia'], de: ['Pflicht'], tip: 'Englisch „office“ (Büro): Dort erfüllt man seine Pflicht.', accTip: NEUTER_TIP, note: 'englisch office (Büro)' },
+  labor: { la: 'labor', acc: 'labōrem', g: 'm.', d: 'kons', pl: ['labōrēs', 'labōrēs'], de: ['Mühe', 'Arbeit'], tip: 'Davon kommt das (Chemie-)Labor.', accTip: 'Der Akkusativ endet auf -em, das o davor wird lang.', note: 'davon kommt das Labor' },
   // Lesson 3, pages 154-155
-  equus: { la: 'equus', acc: 'equum', g: 'm.', de: ['Pferd'], tip: 'Ein Tier, auf dem man reitet.', accTip: 'Wörter auf -us bekommen im Akkusativ meist -um.' },
-  lepus: { la: 'lepus', acc: 'leporem', g: 'm.', de: ['Hase'], tip: 'Ein Tier mit langen Ohren, das schnell hoppelt.', accTip: 'Vorsicht: lepus gehört zur konsonantischen Deklination, nicht zur o-Deklination. Der Akkusativ endet auf -em und hat ein r.', note: 'konsonantische Deklination, nicht o-Deklination' },
-  canis: { la: 'canis', acc: 'canem', g: 'm.', de: ['Hund'], tip: 'Ein Haustier, das bellt. Die Eckzähne heißen auch „Canini“.', accTip: 'Der Akkusativ endet auf -em.' },
-  bos: { la: 'bōs', acc: 'bovem', g: 'm.', de: ['Rind', 'Ochse'], tip: 'Ein großes Tier mit Hörnern, das auf dem Landgut den Pflug zieht.', accTip: 'Der Akkusativ sieht ganz anders aus als bōs: Er hat ein v und endet auf -em.' },
-  villa: { la: 'vīlla', acc: 'vīllam', g: 'f.', de: ['Landhaus', 'Landgut'], tip: 'Klingt wie das deutsche Wort „Villa“. Die Lektion heißt „Auf dem Land“.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
-  uxor: { la: 'uxor', acc: 'uxōrem', g: 'f.', de: ['Ehefrau'], tip: 'Eine Frau, die verheiratet ist.', accTip: 'Der Akkusativ endet auf -em.' },
-  cena: { la: 'cēna', acc: 'cēnam', g: 'f.', de: ['Mahlzeit'], tip: 'Die cēna war die Hauptmahlzeit der Römer, vor Einbruch der Dunkelheit.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.', note: 'die Hauptmahlzeit der Römer' },
-  hortus: { la: 'hortus', acc: 'hortum', g: 'm.', de: ['Garten'], tip: 'Denk an „Hortensie“, eine Gartenblume.', accTip: 'Wörter auf -us bekommen im Akkusativ meist -um.' },
+  equus: { la: 'equus', acc: 'equum', g: 'm.', d: 'o', pl: ['equī', 'equōs'], de: ['Pferd'], tip: 'Ein Tier, auf dem man reitet.', accTip: 'Wörter auf -us bekommen im Akkusativ meist -um.' },
+  lepus: { la: 'lepus', acc: 'leporem', g: 'm.', d: 'kons', pl: ['leporēs', 'leporēs'], de: ['Hase'], tip: 'Ein Tier mit langen Ohren, das schnell hoppelt.', accTip: 'Vorsicht: lepus gehört zur konsonantischen Deklination, nicht zur o-Deklination. Der Akkusativ endet auf -em und hat ein r.', note: 'konsonantische Deklination, nicht o-Deklination' },
+  canis: { la: 'canis', acc: 'canem', g: 'm.', d: 'kons', pl: ['canēs', 'canēs'], de: ['Hund'], tip: 'Ein Haustier, das bellt. Die Eckzähne heißen auch „Canini“.', accTip: 'Der Akkusativ endet auf -em.' },
+  bos: { la: 'bōs', acc: 'bovem', g: 'm.', d: 'kons', pl: ['bovēs', 'bovēs'], de: ['Rind', 'Ochse'], tip: 'Ein großes Tier mit Hörnern, das auf dem Landgut den Pflug zieht.', accTip: 'Der Akkusativ sieht ganz anders aus als bōs: Er hat ein v und endet auf -em.' },
+  villa: { la: 'vīlla', acc: 'vīllam', g: 'f.', d: 'a', pl: ['vīllae', 'vīllās'], de: ['Landhaus', 'Landgut'], tip: 'Klingt wie das deutsche Wort „Villa“. Die Lektion heißt „Auf dem Land“.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.' },
+  uxor: { la: 'uxor', acc: 'uxōrem', g: 'f.', d: 'kons', pl: ['uxōrēs', 'uxōrēs'], de: ['Ehefrau'], tip: 'Eine Frau, die verheiratet ist.', accTip: 'Der Akkusativ endet auf -em.' },
+  cena: { la: 'cēna', acc: 'cēnam', g: 'f.', d: 'a', pl: ['cēnae', 'cēnās'], de: ['Mahlzeit'], tip: 'Die cēna war die Hauptmahlzeit der Römer, vor Einbruch der Dunkelheit.', accTip: 'Wörter auf -a bekommen im Akkusativ -am.', note: 'die Hauptmahlzeit der Römer' },
+  hortus: { la: 'hortus', acc: 'hortum', g: 'm.', d: 'o', pl: ['hortī', 'hortōs'], de: ['Garten'], tip: 'Denk an „Hortensie“, eine Gartenblume.', accTip: 'Wörter auf -us bekommen im Akkusativ meist -um.' },
 };
 
 // ---------------------------------------------------------------------------
@@ -93,6 +110,21 @@ const VERBS = {
 // Pronouns and small words, as the book lists them (the pronoun rows are split).
 // ---------------------------------------------------------------------------
 const WORDS = {
+  // "Salve" and lesson 1, pages 150-151
+  salve: { la: 'Salvē!', kind: 'Gruß an einen', de: ['Sei gegrüßt!'], alt: ['Sei gegrüßt', 'Hallo'], tip: 'Salvē! sagt man zu einem, Salvēte! zu mehreren.' },
+  hic: { la: 'hīc', kind: 'Adv.', de: ['hier'], tip: 'Das Gegenteil von ibi (dort).' },
+  est: { la: 'est', kind: 'Form von esse', de: ['er/sie/es ist', 'es gibt'], alt: ['ist', 'er ist', 'sie ist', 'es ist'], tip: 'Die 3. Person Singular von esse.' },
+  et: { la: 'et', kind: 'Konj.', de: ['und'], tip: 'Das „&“ ist ein verschnörkeltes e und t.' },
+  nam: { la: 'nam', kind: 'Konj.', de: ['denn'], tip: 'Damit kommt eine Begründung.' },
+  hodie: { la: 'hodiē', kind: 'Adv.', de: ['heute'], tip: 'Nicht gestern und nicht morgen.' },
+  subito: { la: 'subitō', kind: 'Adv.', de: ['plötzlich'], tip: 'Ganz unerwartet, auf einmal.' },
+  non: { la: 'nōn', kind: '', de: ['nicht'], tip: 'Klingt wie englisch „not“ oder „no“.' },
+  sed: { la: 'sed', kind: 'Konj.', de: ['aber', 'sondern'], tip: 'Damit kommt ein Gegensatz.' },
+  ecce: { la: 'ecce!', kind: '', de: ['sieh!', 'sieh da!'], alt: ['sieh', 'sieh da', 'siehe', 'siehe da'], tip: 'Damit zeigt man auf etwas.' },
+  tum: { la: 'tum', kind: 'Adv.', de: ['dann', 'darauf', 'da'], tip: 'Was danach passiert.' },
+  ibi: { la: 'ibi', kind: 'Adv.', de: ['dort'], tip: 'Das Gegenteil von hīc (hier).' },
+  nunc: { la: 'nunc', kind: 'Adv.', de: ['nun', 'jetzt'], tip: 'In diesem Augenblick.' },
+  etiam: { la: 'etiam', kind: '', de: ['auch'], tip: 'Darin steckt et (und).' },
   // Lesson 2
   iterum: { la: 'iterum', kind: 'Adv.', de: ['wieder'], tip: 'Noch einmal, ein zweites Mal.' },
   itaque: { la: 'itaque', kind: 'Adv.', de: ['deshalb'], tip: 'Es nennt die Folge von etwas, wie „darum“.' },
@@ -132,6 +164,8 @@ const CONJ = {
 };
 const CONJ_ORDER = ['a', 'i', 'e', 'cons', 'mixed'];
 
+const S1_NOUNS = ['pater', 'mater', 'filius', 'filia', 'avus', 'servus', 'serva', 'catella', 'dominus', 'domina', 'familia', 'clamor'];
+const S1_WORDS = ['salve', 'hic', 'est', 'et', 'nam', 'hodie', 'subito', 'non', 'sed', 'ecce', 'tum', 'ibi', 'nunc', 'etiam'];
 const L2_NOUNS = ['soror', 'puer', 'puella', 'frater', 'vir', 'liberi', 'parentes', 'atrium', 'peristylium', 'culina', 'otium', 'officium', 'labor'];
 const L3_NOUNS = ['equus', 'lepus', 'canis', 'bos', 'villa', 'uxor', 'cena', 'hortus'];
 const L2_VERBS = ['amare', 'respondere', 'conspicere', 'fugere', 'capere', 'debere', 'nondebere', 'cupere', 'explere', 'dicere', 'incipere', 'placere', 'pergere'];
@@ -139,16 +173,25 @@ const OLD_VERBS = ['clamare', 'venire', 'laborare', 'ludere', 'cantare', 'gauder
 const L3_VERBS = ['delectare', 'alere', 'salutare', 'parare', 'adiuvare', 'caedere', 'servare', 'instruere', 'esse', 'exspectare'];
 const L2_WORDS = ['iterum', 'itaque', 'adhuc', 'statim', 'semper', 'cur', 'salvete', 'sunt'];
 const L3_WORDS = ['quid', 'ubi', 'egome', 'tute', 'nos', 'vos', 'eumeam', 'eoseas', 'paulopost', 'iam', 'in', 'ire', 'quo', 'ad', 'bene', 'certe', 'igitur'];
-const ALL_NOUNS = [...L2_NOUNS, ...L3_NOUNS], ALL_VERBS = [...L2_VERBS, ...OLD_VERBS, ...L3_VERBS], ALL_WORDS = [...L2_WORDS, ...L3_WORDS];
+const ALL_NOUNS = [...S1_NOUNS, ...L2_NOUNS, ...L3_NOUNS], ALL_VERBS = [...L2_VERBS, ...OLD_VERBS, ...L3_VERBS], ALL_WORDS = [...S1_WORDS, ...L2_WORDS, ...L3_WORDS];
+// Subjects and verbs for "Bilde zu jedem Subjekt die passende Form des Prädikats".
+const PRED_SUBJECTS = ['servus', 'serva', 'dominus', 'domina', 'pater', 'mater', 'filius', 'filia', 'puer', 'puella', 'frater', 'soror', 'avus', 'equus', 'canis', 'liberi', 'parentes', 'uxor'];
+const PRED_VERBS = ['laborare', 'ludere', 'venire', 'currere', 'gaudere', 'ridere', 'cantare', 'clamare', 'audire', 'respondere', 'fugere', 'dicere', 'rogare', 'capere'];
+// Names for the vocative (o-declension in -us and -ius, a-declension).
+const NAMES = {
+  Marcus: { la: 'Mārcus', g: 'm.', d: 'o' }, Aulus: { la: 'Aulus', g: 'm.', d: 'o' }, Lucius: { la: 'Lūcius', g: 'm.', d: 'o' },
+  Decius: { la: 'Decius', g: 'm.', d: 'o' }, Publius: { la: 'Pūblius', g: 'm.', d: 'o' }, Cornelia: { la: 'Cornēlia', g: 'f.', d: 'a' }, Caecilia: { la: 'Caecilia', g: 'f.', d: 'a' },
+};
+// The verbs of the conjugation scheme in the book and on the class worksheet.
+const SCHEME_VERBS = ['rogare', 'videre', 'audire', 'quaerere', 'capere'];
 // Verbs with regular forms for the grammar worlds (no esse, no nōn dēbēre).
 const CONJ_VERBS = ALL_VERBS.filter(id => VERBS[id].conj !== 'irr' && !VERBS[id].noConj);
 const FORM_VERBS = [...CONJ_VERBS, 'esse'];
-const sortItems = ids => ids.map(id => ({ t: `${plain(VERBS[id].inf)}, ${plain(formOf(id, 0))}`, b: CONJ_ORDER.indexOf(VERBS[id].conj) }));
 
 // The forms from the worksheets ("verbId.person"), so the learner meets them first.
 const SHEET_PN = ['caedere.0', 'salutare.3', 'videre.5', 'alere.2', 'venire.1', 'delectare.4'];
 const SHEET_END = ['servare.5', 'respondere.1', 'capere.3', 'ludere.0', 'venire.2', 'intrare.4'];
-const SHEET_SPLIT = ['audire.5', 'adiuvare.3', 'gaudere.0', 'ludere.2', 'venire.5', 'currere.2'];
+const SHEET_SPLIT = ['audire.5', 'adiuvare.3', 'gaudere.0', 'ludere.2', 'capere.1', 'capere.5', 'rogare.0', 'quaerere.4'];
 const SHEET_PRON = ['fugere.0', 'cantare.4', 'cupere.3', 'explere.1'];
 
 // ---------------------------------------------------------------------------
@@ -164,21 +207,6 @@ const ENDING_ITEMS = [
   { q: 'Welche Personalendung steckt in „<b>Entchen</b>“?', o: ['-nt', '-t', '-tis', '-mus'], a: 0, x: `E-nt-chen: -nt, die 3. Person Plural (sie). ${MERKSPRUCH}`, hint: ['Such zwei Buchstaben direkt nach dem E.'] },
   { q: 'Welche Person zeigt die Endung <b>-tis</b>?', o: ['2. P. Pl. (ihr)', '1. P. Pl. (wir)', '3. P. Pl. (sie)', '2. P. Sg. (du)'], a: 0, x: '-tis ist die 2. Person Plural: ihr.', hint: [MERKSPRUCH] },
   { q: 'Welche Person zeigt die Endung <b>-mus</b>?', o: ['1. P. Pl. (wir)', '2. P. Pl. (ihr)', '3. P. Pl. (sie)', '1. P. Sg. (ich)'], a: 0, x: '-mus ist die 1. Person Plural: wir.', hint: [MERKSPRUCH] },
-];
-const STEM_ITEMS = [
-  { q: 'Aus welchen Teilen kann eine lateinische Verbform bestehen?', o: ['Stamm, Aussprechvokal und Personalendung', 'Nominativ, Akkusativ und Endung', 'Infinitiv und Personalendung', 'Stamm und Artikel'], a: 0, x: 'Eine Verbform ist geteilt (Stamm und Personalendung, adiuvā-mus) oder gedrittelt (Stamm, Aussprechvokal und Personalendung, lūd-i-t).', hint: ['Geteilt oder gedrittelt? Bei lūd-i-t sind es drei Teile.'] },
-  { q: 'In welcher Konjugation steht bei fast allen Formen ein <b>Aussprechvokal</b>?', o: ['konsonantische Konjugation', 'a-Konjugation', 'e-Konjugation', 'i-Konjugation'], a: 0, x: 'Bei der konsonantischen Konjugation endet der Stamm auf einen Konsonanten. Damit man die Form aussprechen kann, kommt ein Aussprechvokal dazwischen: lūd-i-t, lūd-u-nt (nur lūd-ō hat keinen).', hint: ['lūd-t könnte man kaum aussprechen.'] },
-  { q: 'Welcher Aussprechvokal steht in der <b>3. Person Plural</b> der i-Konjugation?', o: ['u (audi-u-nt)', 'i (audi-i-nt)', 'e (audi-e-nt)', 'keiner (audi-nt)'], a: 0, x: 'audi-u-nt, veni-u-nt: In der 3. Person Plural kommt ein u zwischen Stamm und -nt.', hint: ['Denk an audiunt und veniunt.'] },
-  { q: 'Hat <b>amant</b> einen Aussprechvokal?', o: ['Nein: ama-nt', 'Ja: am-a-nt', 'Ja: ama-u-nt', 'Nein: am-ant'], a: 0, x: 'ama-nt: Der Stamm endet auf a, die Endung -nt passt direkt dahinter. Bei der a-Konjugation gibt es keinen Aussprechvokal.', hint: ['Der Stamm der a-Konjugation endet auf a.'] },
-  { q: 'Hat <b>ridetis</b> einen Aussprechvokal?', o: ['Nein: ride-tis', 'Ja: rid-e-tis', 'Ja: ride-i-tis', 'Nein: rid-etis'], a: 0, x: 'rīdē-tis: Der Stamm endet auf e. Bei der e-Konjugation gibt es keinen Aussprechvokal.', hint: ['Der Stamm der e-Konjugation endet auf e, und das e gehört zum Stamm.'] },
-  { q: 'Hat <b>quaeritis</b> einen Aussprechvokal?', o: ['Ja: quaer-i-tis', 'Nein: quaeri-tis', 'Nein: quaer-itis', 'Ja: quaeri-u-tis'], a: 0, x: 'quaer-i-tis: quaerere gehört zur konsonantischen Konjugation (quaer-e-re), deshalb steht ein i als Aussprechvokal zwischen Stamm und -tis.', hint: ['quaerere gehört zur konsonantischen Konjugation.'] },
-];
-const SHEET2_ITEMS = [
-  { q: '<b>veniunt</b>: Welche Person und welcher Numerus?', o: ['3. P. Pl. (sie)', '3. P. Sg. (er/sie/es)', '1. P. Pl. (wir)', '2. P. Pl. (ihr)'], a: 0, x: 'veni-u-nt: 3. Person Plural von venīre (i-Konjugation), „sie kommen“.', hint: [MERKSPRUCH] },
-  { q: '<b>veniunt</b> kommt von welchem Infinitiv, und welche Konjugation ist das?', o: ['venīre, i-Konjugation', 'venere, konsonantische Konjugation', 'venīre, gemischte Konjugation', 'venāre, a-Konjugation'], a: 0, x: 'venī-re: Der Stamm endet auf i, also i-Konjugation. In der 3. Person Plural steht der Aussprechvokal u: veni-u-nt.', hint: ['venīre hat ein langes ī vor dem -re.'] },
-  { q: '<b>currit</b> kommt von welchem Infinitiv, und welche Konjugation ist das?', o: ['currere, konsonantische Konjugation', 'currīre, i-Konjugation', 'currāre, a-Konjugation', 'currere, gemischte Konjugation'], a: 0, x: 'curr-e-re, curr-ō: konsonantische Konjugation. In currit ist das i der Aussprechvokal: curr-i-t.', hint: ['Die 1. Person Singular heißt currō, ohne i vor dem -ō.'] },
-  { q: '<b>rogant</b> oder <b>veniunt</b>: Welches ist mit Aussprechvokal gebildet?', o: ['veniunt', 'rogant'], a: 0, x: 'veni-u-nt hat den Aussprechvokal u. roga-nt hat keinen, weil der Stamm auf a endet.', hint: SPLIT_HINTS.slice(1) },
-  { q: '<b>audit</b> oder <b>currit</b>: Welches ist mit Aussprechvokal gebildet?', o: ['currit', 'audit'], a: 0, x: 'curr-i-t hat den Aussprechvokal i (konsonantische Konjugation). In audi-t gehört das i zum Stamm (i-Konjugation).', hint: SPLIT_HINTS.slice(1) },
 ];
 const AMARE_ESSE = [['amat', 'est'], ['amātis', 'estis'], ['amō', 'sum'], ['amāmus', 'sumus'], ['amās', 'es'], ['amant', 'sunt']];
 const ESSE_FORMS = ['sum', 'es', 'est', 'sumus', 'estis', 'sunt'];
@@ -237,23 +265,117 @@ const DIR_WRITE = [
   { q: 'Übersetze und nenne die adverbiale Bestimmung der Richtung: <b>Puerī ad leporēs īre cupiunt.</b>', m: 'Die Jungen wollen zu den Hasen gehen. Die adverbiale Bestimmung der Richtung ist ad leporēs (zu den Hasen).', k: [['Jungen', 'Kinder'], ['wollen', 'möchten'], ['zu den Hasen'], ['gehen'], ['ad lepores']] },
   { q: 'Übersetze und nenne die adverbiale Bestimmung der Richtung: <b>Uxor et līberī in hortum currunt.</b>', m: 'Die Ehefrau und die Kinder laufen in den Garten. Die adverbiale Bestimmung der Richtung ist in hortum (in den Garten).', k: [['Ehefrau', 'Frau'], ['Kinder'], ['in den Garten'], ['in hortum']] },
 ];
-const VILLA_ITEMS = [
-  { t: 'Die villa rustica war ein Landgut mittlerer Größe.', ok: true, x: 'Stimmt: ein Landgut mittlerer Größe, kein kleines.' },
-  { t: 'Auf einer villa rustica arbeiteten höchstens zehn Arbeitskräfte.', ok: false, x: 'Falsch: Es waren bis zu fünfzig Arbeitskräfte.' },
-  { t: 'Auf einer villa rustica waren bis zu fünfzig Arbeitskräfte beschäftigt.', ok: true, x: 'Stimmt: bis zu fünfzig Arbeitskräfte.' },
-  { t: 'Der Eigentümer wohnte meist in der Stadt.', ok: true, x: 'Stimmt: Deshalb führte ein Verwalter den Betrieb.' },
-  { t: 'Den Betrieb führte ein Verwalter, der vilicus.', ok: true, x: 'Stimmt: Der Verwalter hieß vilicus.' },
-  { t: 'Der Gutsverwalter hieß dominus.', ok: false, x: 'Falsch: Der Verwalter hieß vilicus. dominus ist der Herr.' },
-  { t: 'Die Arbeiter lebten in Zelten im Garten der villa rustica.', ok: false, x: 'Falsch: Zur villa rustica gehörten Unterkünfte für die Arbeiter.' },
-  { t: 'Zur villa rustica gehörten ein Wohnhaus, Unterkünfte für die Arbeiter und Wirtschaftsgebäude.', ok: true, x: 'Stimmt: Wohnhaus, Unterkünfte und Wirtschaftsgebäude.' },
-  { t: 'Die villa rustica war ein kleines Landgut.', ok: false, x: 'Falsch: Sie war ein Landgut mittlerer Größe.' },
+const DECL_ITEMS = [
+  { q: 'Wie endet der <b>Nominativ Plural</b> in der o-Deklination (servus)?', o: ['-ī: servī', '-ōs: servōs', '-ae: servae', '-ēs: servēs'], a: 0, x: 'servus, servum · servī, servōs. Die Nominative im Plural enden auf -ī, -ae oder -ēs.', hint: ['Die Sklaven kommen: Servī veniunt.'] },
+  { q: 'Wie endet der <b>Akkusativ Plural</b> in der o-Deklination (servus)?', o: ['-ōs: servōs', '-ī: servī', '-ās: servās', '-um: servum'], a: 0, x: 'servus, servum · servī, servōs. Die Akkusative im Plural enden auf -ōs, -ās, -ēs.', hint: ['Der Akkusativ Plural hat ein langes o und ein s.'] },
+  { q: 'Wie endet der <b>Nominativ Plural</b> in der a-Deklination (fīlia)?', o: ['-ae: fīliae', '-ās: fīliās', '-ī: fīliī', '-am: fīliam'], a: 0, x: 'fīlia, fīliam · fīliae, fīliās.', hint: ['Die Töchter: fīli…'] },
+  { q: 'Wie endet der <b>Akkusativ Plural</b> in der a-Deklination (fīlia)?', o: ['-ās: fīliās', '-ae: fīliae', '-ōs: fīliōs', '-am: fīliam'], a: 0, x: 'fīlia, fīliam · fīliae, fīliās.', hint: ['Wie -ōs bei servōs, nur mit a.'] },
+  { q: 'Wie lauten <b>Nominativ und Akkusativ Plural</b> von pater (konsonantische Deklination)?', o: ['patrēs, patrēs', 'patrī, patrōs', 'patrae, patrās', 'pateres, patrem'], a: 0, x: 'pater, patrem · patrēs, patrēs. In der konsonantischen Deklination sehen Nominativ und Akkusativ Plural gleich aus.', hint: ['Die Endung ist im Nominativ und im Akkusativ Plural dieselbe: -ēs.'] },
+  { q: 'Welche Endungen hat der <b>Akkusativ Singular</b>?', o: ['-um / -am / -em', '-ī / -ae / -ēs', '-ōs / -ās / -ēs', '-us / -a / -er'], a: 0, x: 'servum, fīliam, patrem: Der Akkusativ Singular endet auf -um, -am oder -em.', hint: ['Denk an die mittlere Spalte im Vokabular: servum, fīliam, patrem.'] },
+  { q: 'Welche Form ist <b>Akkusativ Plural</b>?', o: ['dominās', 'dominae', 'domina', 'dominam'], a: 0, x: 'domina, dominam · dominae, dominās: -ās ist der Akkusativ Plural der a-Deklination.', hint: ['Akkusativ Plural: -ōs, -ās, -ēs.'] },
+  { q: 'Welche Form ist <b>Nominativ Plural</b>?', o: ['puerī', 'puerōs', 'puerum', 'puer'], a: 0, x: 'puer, puerum · puerī, puerōs: -ī ist der Nominativ Plural der o-Deklination.', hint: ['Nominativ Plural: -ī, -ae, -ēs.'] },
+  { q: sent('Parentēs peristȳlium intrant.', 'Ist parentēs hier Subjekt oder Akkusativobjekt?'), o: ['Subjekt, denn intrant steht im Plural', 'Akkusativobjekt, denn es endet auf -ēs', 'Subjekt, denn es steht am Anfang', 'Akkusativobjekt, denn es ist Plural'], a: 0, x: 'parentēs kann Nominativ oder Akkusativ sein. intrant ist Plural, also sind die Eltern das Subjekt: Die Eltern betreten das Peristyl. Der Numerus des Prädikats hilft dir, das Subjekt zu finden.', hint: ['Schau auf das Prädikat: Ist intrant Singular oder Plural?'] },
+  { q: 'Was bedeutet <b>Kongruenz</b>?', o: ['Subjekt und Prädikat stimmen im Numerus überein.', 'Das Prädikat steht immer am Ende.', 'Jedes Substantiv hat ein Genus.', 'Der Akkusativ endet auf -m.'], a: 0, x: 'Servus labōrat (Singular), servī labōrant (Plural): Subjekt und Prädikat stimmen im Numerus überein.', hint: ['Servus labōrat, servī labōrant.'] },
 ];
-const VILLA_MC = [
-  { q: 'Wie hieß der Verwalter einer <i>villa rustica</i>?', o: ['vilicus', 'dominus', 'servus', 'pater'], a: 0, x: 'Der Verwalter hieß vilicus. Er führte den Betrieb, weil der Eigentümer meist in der Stadt wohnte.', hint: ['Der dominus ist der Herr selbst, der aber meist in der Stadt wohnte.'] },
-  { q: 'Warum führte meist ein Verwalter die <i>villa rustica</i>?', o: ['Der Eigentümer wohnte meist in der Stadt.', 'Der Eigentümer war ein Sklave.', 'Es gab keinen Eigentümer.', 'Die Arbeiter wählten ihn.'], a: 0, x: 'Weil der Eigentümer meist in der Stadt wohnte, führte ein Verwalter (vilicus) den Betrieb.', hint: ['Wo wohnte der Eigentümer meistens?'] },
-  { q: 'Wie viele Arbeitskräfte waren auf einer <i>villa rustica</i> beschäftigt?', o: ['bis zu fünfzig', 'höchstens zehn', 'genau zwei', 'über tausend'], a: 0, x: 'Bis zu fünfzig Arbeitskräfte, auf einem Landgut mittlerer Größe.', hint: ['Mehr als zehn, aber noch kein ganzes Dorf.'] },
-  { q: 'Was gehörte <b>nicht</b> zu einer <i>villa rustica</i>?', o: ['Zelte für die Arbeiter', 'ein Wohnhaus', 'Unterkünfte für die Arbeiter', 'Wirtschaftsgebäude'], a: 0, x: 'Die Arbeiter lebten in Unterkünften, nicht in Zelten im Garten.', hint: ['Wo schliefen die Arbeiter?'] },
+// Neuter nouns (G11 and T2).
+const NEUTER_ITEMS = [
+  { q: 'Was sagt die <b>Neutrumregel</b>?', o: ['Nominativ und Akkusativ haben dieselbe Form, im Plural enden sie immer auf -a.', 'Der Plural endet immer auf -ī.', 'Das Neutrum hat keinen Plural.', 'Der Akkusativ endet auf -em.'], a: 0, x: 'officium, officium · officia, officia: Nominativ und Akkusativ sind gleich, im Plural immer -a.', hint: ['Schau dir officium und officia an.'] },
+  { q: 'Wie lautet der Plural von <b>officium</b>?', o: ['officia', 'officiī', 'officiōs', 'officiae'], a: 0, x: 'officium, officium · officia, officia (die Pflichten).', hint: ['Im Plural enden Neutra auf -a.'] },
+  { q: 'Wie lautet der Plural von <b>ōtium</b>?', o: ['ōtia', 'ōtiī', 'ōtiōs', 'ōtiēs'], a: 0, x: 'ōtium · ōtia: Neutrum, also -a im Plural.', hint: ['ōtium ist ein Neutrum (n.).'] },
+  { q: 'Welches Wort ist ein <b>Neutrum</b>?', o: ['ātrium', 'hortus', 'culīna', 'labor'], a: 0, x: 'ātrium, ātrium n. Wörter auf -um mit gleichem Akkusativ sind Neutra.', hint: ['Beim Neutrum ist der Akkusativ gleich dem Nominativ.'] },
+  { q: sent('Officia nōn placent.', 'Welcher Kasus ist officia?'), o: ['Nominativ Plural', 'Akkusativ Plural', 'Nominativ Singular', 'Akkusativ Singular'], a: 0, x: 'officia ist hier das Subjekt, also Nominativ Plural: Die Pflichten machen keinen Spaß. Das Prädikat placent steht im Plural.', hint: ['Was macht keinen Spaß? Das ist das Subjekt.'] },
+  { q: sent('Servī officia nōn amant.', 'Welcher Kasus ist officia?'), o: ['Akkusativ Plural', 'Nominativ Plural', 'Akkusativ Singular', 'Nominativ Singular'], a: 0, x: 'Servī ist das Subjekt, officia das Akkusativobjekt: Die Sklaven mögen die Pflichten nicht.', hint: ['Wer mag etwas nicht? Die Sklaven. Was mögen sie nicht?'] },
+  { q: '<b>serva</b> und <b>officia</b> enden beide auf -a. Was ist officia?', o: ['Neutrum Plural', 'Femininum Singular', 'Femininum Plural', 'Maskulinum Plural'], a: 0, x: 'serva ist Femininum Singular (a-Deklination), officia ist Neutrum Plural (von officium). Wer den Nominativ aus dem Vokabular kennt, hat hier kein Problem.', hint: ['Wie heißt das Wort im Vokabular: officium oder officia?'] },
 ];
+// Vocative (G12, notes page 9).
+const VOC_ITEMS = [
+  { q: 'Was ist der <b>Vokativ</b>?', o: ['der Anredefall', 'der Wen-Fall', 'der Wer-Fall', 'die Mehrzahl'], a: 0, x: 'Der Vokativ ist der Anredefall: Mit ihm spricht man jemanden an.', hint: ['Pater clāmat: „Aule!“'] },
+  { q: 'Wie sieht der Vokativ <b>meistens</b> aus?', o: ['wie der Nominativ', 'wie der Akkusativ', 'immer mit -e', 'immer mit -ī'], a: 0, x: 'Der Vokativ hat meistens dieselbe Form wie der Nominativ: Cornēlia!, Līberī!, Pater! Nur die o-Deklination auf -us und -ius hat eine eigene Form.', hint: ['Cornēlia → Cornēlia!'] },
+  { q: 'Der Vater ruft <b>Mārcus</b>. Was ruft er?', o: ['Mārce!', 'Mārcus!', 'Mārcum!', 'Mārcī!'], a: 0, x: 'Wörter der o-Deklination auf -us enden im Vokativ auf -e: Mārcus → Mārce!', hint: ['-us wird zu -e.'] },
+  { q: 'Der Vater ruft <b>Lūcius</b>. Was ruft er?', o: ['Lūcī!', 'Lūcie!', 'Lūcius!', 'Lūcium!'], a: 0, x: 'Wörter auf -ius enden im Vokativ auf -ī: Lūcius → Lūcī!', hint: ['Bei -ius fällt -us weg.'] },
+  { q: 'Wie ruft der Herr <b>mehrere Sklaven</b>?', o: ['Servī!', 'Serve!', 'Servōs!', 'Servum!'], a: 0, x: 'Im Plural ist der Vokativ gleich dem Nominativ Plural: Servī!', hint: ['Die eigene Form auf -e gibt es nur im Singular.'] },
+  { q: 'Die Mutter ruft <b>Cornēlia</b>. Was ruft sie?', o: ['Cornēlia!', 'Cornēliae!', 'Cornēliam!', 'Cornēle!'], a: 0, x: 'Cornēlia gehört zur a-Deklination, der Vokativ ist gleich dem Nominativ.', hint: ['Nur Wörter auf -us und -ius ändern sich.'] },
+];
+const VOC_SENT_ITEMS = [
+  { q: sent('Quid quaeris, serve?', 'Welches Wort ist ein Vokativ?'), o: ['serve', 'quid', 'quaeris', 'keins'], a: 0, x: 'serve ist der Vokativ von servus: Was suchst du, Sklave?', hint: ['Wer wird angesprochen?'] },
+  { q: sent('Salvē, domine!'), o: ['Sei gegrüßt, Herr!', 'Der Herr grüßt.', 'Seid gegrüßt, Herren!', 'Ich grüße den Herrn.'], a: 0, x: 'domine ist der Vokativ von dominus.', hint: ['domine: -us wird im Vokativ zu -e.'] },
+  { q: sent('Aule, cūr rīdēs?'), o: ['Aulus, warum lachst du?', 'Warum lacht Aulus?', 'Aulus, warum lacht ihr?', 'Warum lachen sie über Aulus?'], a: 0, x: 'Aule ist der Vokativ von Aulus, rīdēs die 2. Person Singular: Aulus, warum lachst du?', hint: ['Aule: Aulus wird angesprochen.', 'rīdēs: Endung -s, also du.'] },
+  { q: sent('Fīlī, ubi es?'), o: ['Sohn, wo bist du?', 'Wo ist der Sohn?', 'Söhne, wo seid ihr?', 'Sohn, wo ist er?'], a: 0, x: 'fīlī ist der Vokativ von fīlius (-ius wird zu -ī), es heißt du bist.', hint: ['fīlius → fīlī!', 'es ist eine Form von esse.'] },
+  { q: sent('Līberī, pater vōs exspectat!'), o: ['Kinder, der Vater erwartet euch!', 'Die Kinder erwarten den Vater.', 'Kinder, ihr erwartet den Vater!', 'Der Vater erwartet die Kinder nicht.'], a: 0, x: 'Līberī ist hier Vokativ Plural (Anrede), vōs das Objekt: Kinder, der Vater erwartet euch!', hint: ['Wer wird angesprochen, und wer erwartet wen?'] },
+  { q: sent('Domine, ubi sunt equī?'), o: ['Herr, wo sind die Pferde?', 'Der Herr ist bei den Pferden.', 'Herr, wo ist das Pferd?', 'Wo ist der Herr?'], a: 0, x: 'Domine ist der Vokativ von dominus. sunt ist Plural, equī Nominativ Plural.', hint: ['dominus → domine!'] },
+];
+// Fill in the personal pronoun, as in the practice test (me, nōs, tē, vōs).
+const PRON_FILL = ['mē', 'nōs', 'tē', 'vōs'];
+const fillItem = (la, de, a, x) => ({ q: sent(la, de), o: [a, ...PRON_FILL.filter(o => o !== a)], a: 0, x, hint: ['Frag nach dem Deutsch: ich/mich, du/dich, wir/uns, ihr/euch?', 'mē: mich · tē: dich · nōs: wir, uns · vōs: ihr, euch'] });
+const PRON_FILL_ITEMS = [
+  fillItem('Aulus: „Pater, … salūtō.“', 'Vater, ich grüße dich.', 'tē', 'tē ist der Akkusativ von tū: dich.'),
+  fillItem('Avus: „Līberī, … iam exspectō.“', 'Kinder, ich erwarte euch schon.', 'vōs', 'vōs heißt ihr oder euch, hier euch.'),
+  fillItem('Cornēlia: „Catella … nōn amat.“', 'Das Hündchen mag mich nicht.', 'mē', 'mē ist der Akkusativ von ego: mich.'),
+  fillItem('… leporēs servāmus, vōs equōs alitis.', 'Wir retten die Hasen, ihr ernährt die Pferde.', 'nōs', 'nōs steht betont als Subjekt, als Gegensatz zu vōs.'),
+  fillItem('Māter: „Cūr … nōn audītis, līberī?“', 'Warum hört ihr mich nicht, Kinder?', 'mē', 'mē: mich.'),
+  fillItem('Pater: „Fīlia, ubi es? … quaerō.“', 'Tochter, wo bist du? Ich suche dich.', 'tē', 'tē: dich.'),
+  fillItem('Puerī: „Cūr … quaeritis? Hīc sumus!“', 'Warum sucht ihr uns? Wir sind hier!', 'nōs', 'nōs: uns.'),
+  fillItem('Servus: „Servae, domina … quaerit.“', 'Sklavinnen, die Herrin sucht euch.', 'vōs', 'vōs: euch.'),
+];
+// Sentences to understand: number, case, vocative and pronouns decide the translation.
+const SENT_ITEMS = [
+  { q: sent('Servī dominum exspectant.'), o: ['Die Sklaven erwarten den Herrn.', 'Der Sklave erwartet die Herren.', 'Der Herr erwartet die Sklaven.', 'Die Sklaven erwarten die Herren.'], a: 0, x: 'servī: Nominativ Plural (Subjekt), dominum: Akkusativ Singular (Objekt), exspectant: 3. P. Pl.', hint: ['Such zuerst das Prädikat: exspectant ist Plural.', 'Das Objekt steht im Akkusativ: -um.'] },
+  { q: sent('Dominum servī exspectant.'), o: ['Die Sklaven erwarten den Herrn.', 'Der Herr erwartet die Sklaven.', 'Der Herr erwartet den Sklaven.', 'Die Herren erwarten die Sklaven.'], a: 0, x: 'Die Wortstellung ist anders, die Endungen nicht: dominum ist Akkusativ, servī Nominativ Plural.', hint: ['Die Endungen entscheiden, nicht die Reihenfolge.'] },
+  { q: sent('Parentēs fīliās quaerunt.'), o: ['Die Eltern suchen die Töchter.', 'Die Töchter suchen die Eltern.', 'Die Eltern suchen die Tochter.', 'Die Tochter sucht die Eltern.'], a: 0, x: 'fīliās ist Akkusativ Plural (-ās), also Objekt. parentēs ist das Subjekt.', hint: ['-ās ist Akkusativ Plural.'] },
+  { q: sent('Officia servōs nōn dēlectant.'), o: ['Die Pflichten erfreuen die Sklaven nicht.', 'Die Sklaven erfreuen die Pflichten nicht.', 'Die Pflicht erfreut die Sklaven nicht.', 'Die Sklaven mögen keine Pflichten.'], a: 0, x: 'servōs ist sicher Akkusativ Plural, also Objekt. Dann muss officia (Nominativ oder Akkusativ Plural) das Subjekt sein.', hint: ['Welches Wort ist eindeutig Akkusativ?'] },
+  { q: sent('Canēs ad hortum currunt.'), o: ['Die Hunde laufen zum Garten.', 'Der Hund läuft zum Garten.', 'Die Hunde laufen im Garten.', 'Die Hunde laufen aus dem Garten.'], a: 0, x: 'canēs: Nominativ Plural, currunt: 3. P. Pl., ad hortum: Richtungsangabe (wohin?).', hint: ['ad + Akkusativ: wohin?'] },
+  { q: sent('Nōs vōs exspectāmus.'), o: ['Wir erwarten euch.', 'Ihr erwartet uns.', 'Wir erwarten uns.', 'Ihr erwartet euch.'], a: 0, x: 'exspectāmus: 1. P. Pl. (wir). nōs ist das betonte Subjekt, vōs das Objekt (euch).', hint: ['Die Endung -mus zeigt, wer handelt.'] },
+  { q: sent('Equōs vidēre cupitis.'), o: ['Ihr wollt die Pferde sehen.', 'Sie wollen die Pferde sehen.', 'Ihr wollt das Pferd sehen.', 'Die Pferde wollen euch sehen.'], a: 0, x: 'cupitis: 2. P. Pl. (ihr), equōs: Akkusativ Plural.', hint: ['-tis heißt ihr.', 'equōs: -ōs ist Akkusativ Plural.'] },
+  { q: sent('Puellae cēnam parant.'), o: ['Die Mädchen bereiten die Mahlzeit vor.', 'Das Mädchen bereitet die Mahlzeit vor.', 'Die Mädchen bereiten die Mahlzeiten vor.', 'Die Mahlzeit ist für die Mädchen.'], a: 0, x: 'puellae: Nominativ Plural (-ae), parant: 3. P. Pl., cēnam: Akkusativ Singular.', hint: ['-ae ist hier Nominativ Plural.'] },
+];
+
+// Whole texts for part 1 of the test: Latin sentences and the model translation.
+// Each sentence is one checkpoint and worth 3 points in the mock test.
+const textItem = (title, names, pairs) => ({
+  q: `Übersetze den Text ins Deutsche: <b>${title}</b><div class="la-text">${pairs.map(([la], i) => `<sup>${i + 1}</sup> ${la}`).join(' ')}</div>${names ? `<p class="muted la-names">${names}</p>` : ''}`,
+  m: pairs.map(([, de]) => de).join(' '),
+  points: pairs.map(([, de], i) => `Satz ${i + 1}: ${de}`),
+  pts: pairs.length * 3,
+});
+const TEXTS = [
+  textItem('Im Haus', '', [
+    ['Pater et māter ātrium intrant.', 'Der Vater und die Mutter betreten das Atrium.'],
+    ['Ibi servī et servae labōrant.', 'Dort arbeiten die Sklaven und die Sklavinnen.'],
+    ['Pater servum rogat: „Ubi sunt līberī, serve?“', 'Der Vater fragt einen Sklaven: „Wo sind die Kinder, Sklave?“'],
+    ['Servus respondet: „Līberī in peristȳlium currunt, nam ibi lūdere cupiunt.“', 'Der Sklave antwortet: „Die Kinder laufen in das Peristyl, denn dort wollen sie spielen.“'],
+    ['Pater clāmat: „Sed līberī labōrāre dēbent! Officia nōn explent.“', 'Der Vater ruft: „Aber die Kinder müssen arbeiten! Sie erfüllen ihre Pflichten nicht.“'],
+    ['Māter rīdet: „Etiam ōtium līberōs dēlectat.“', 'Die Mutter lacht: „Auch die Freizeit erfreut die Kinder.“'],
+    ['Subitō puer et puella veniunt et parentēs salūtant: „Salvēte, pater et māter!“', 'Plötzlich kommen der Junge und das Mädchen und begrüßen die Eltern: „Seid gegrüßt, Vater und Mutter!“'],
+    ['Pater rogat: „Cūr nōn labōrātis, līberī?“', 'Der Vater fragt: „Warum arbeitet ihr nicht, Kinder?“'],
+    ['Fīlia respondet: „Nōs iam labōrāmus: Cēnam parāmus!“', 'Die Tochter antwortet: „Wir arbeiten schon: Wir bereiten die Mahlzeit vor!“'],
+    ['Itaque parentēs gaudent.', 'Deshalb freuen sich die Eltern.'],
+  ]),
+  textItem('Auf dem Land', 'Aulus und Cornēlia sind Namen.', [
+    ['Hodiē familia ad vīllam venit.', 'Heute kommt die Familie zum Landgut.'],
+    ['Avus līberōs iam exspectat et clāmat: „Salvēte, līberī!“', 'Der Großvater erwartet die Kinder schon und ruft: „Seid gegrüßt, Kinder!“'],
+    ['Puerī et puellae avum salūtant.', 'Die Jungen und die Mädchen begrüßen den Großvater.'],
+    ['Tum Aulus rogat: „Ubi sunt equī? Eōs vidēre cupiō.“', 'Dann fragt Aulus: „Wo sind die Pferde? Ich will sie sehen.“'],
+    ['Avus rīdet: „Ecce, ibi sunt! Servī eōs bene alunt.“', 'Der Großvater lacht: „Sieh da, dort sind sie! Die Sklaven ernähren sie gut.“'],
+    ['Statim līberī ad equōs currunt.', 'Sofort laufen die Kinder zu den Pferden.'],
+    ['Sed Cornēlia nōn venit, nam catellam quaerit.', 'Aber Cornelia kommt nicht, denn sie sucht das Hündchen.'],
+    ['Subitō clāmōrem audit: Canēs leporem capere cupiunt.', 'Plötzlich hört sie Lärm: Die Hunde wollen einen Hasen fangen.'],
+    ['Cornēlia clāmat: „Nōn dēbētis leporem capere, canēs!“', 'Cornelia ruft: „Ihr dürft den Hasen nicht fangen, Hunde!“'],
+    ['Lepus fugit, et Cornēlia gaudet.', 'Der Hase flieht, und Cornelia freut sich.'],
+  ]),
+  textItem('Die Hasen', 'Lūcius und Aulus sind Namen.', [
+    ['Paulō post Lūcius et Aulus in hortum currunt.', 'Wenig später laufen Lucius und Aulus in den Garten.'],
+    ['Ibi leporēs cōnspiciunt.', 'Dort erblicken sie Hasen.'],
+    ['Lūcius dīcit: „Leporēs amō. Eōs semper alere cupiō.“', 'Lucius sagt: „Ich liebe Hasen. Ich will sie immer ernähren.“'],
+    ['Subitō servus venit.', 'Plötzlich kommt ein Sklave.'],
+    ['Aulus rogat: „Quid quaeris, serve?“', 'Aulus fragt: „Was suchst du, Sklave?“'],
+    ['Servus respondet: „Uxor cēnam parat. Itaque leporēs caedere dēbeō.“', 'Der Sklave antwortet: „Die Ehefrau bereitet die Mahlzeit vor. Deshalb muss ich die Hasen schlachten.“'],
+    ['Puerī clāmant: „Leporēs caedere nōn dēbēs! Nōs eōs servāmus!“', 'Die Jungen rufen: „Du darfst die Hasen nicht schlachten! Wir retten sie!“'],
+    ['Statim avum quaerunt, sed eum nōn vident.', 'Sofort suchen sie den Großvater, aber sie sehen ihn nicht.'],
+    ['Tum avus venit et rīdet: „Bene, līberī! Ego vōs adiuvō.“', 'Dann kommt der Großvater und lacht: „Gut, Kinder! Ich unterstütze euch.“'],
+    ['„Hodiē igitur leporēs nōn caedimus.“', '„Heute schlachten wir also die Hasen nicht.“'],
+  ]),
+];
+
 const TRANSLATE_WRITE = [
   { q: 'Übersetze: <b>Puella et puer in hortum currunt. Ibi canem salūtant.</b> (ibi: dort)', m: 'Das Mädchen und der Junge laufen in den Garten. Dort begrüßen sie den Hund.', k: [['Mädchen'], ['Junge', 'Kind'], ['laufen', 'rennen'], ['in den Garten'], ['grüßen', 'begrüßen'], ['Hund']] },
   { q: 'Übersetze: <b>Uxor cēnam parat. Itaque servī eam adiuvāre dēbent.</b>', m: 'Die Ehefrau bereitet die Mahlzeit vor. Deshalb müssen die Sklaven sie unterstützen.', k: [['Ehefrau', 'Frau'], ['Mahlzeit', 'Essen'], ['bereitet', 'vor', 'zu'], ['deshalb', 'darum'], ['müssen'], ['unterstützen']] },
@@ -262,15 +384,34 @@ const TRANSLATE_WRITE = [
   { q: 'Übersetze: <b>Frāter leporem capit et eum alit.</b>', m: 'Der Bruder fängt einen Hasen und ernährt ihn.', k: [['Bruder'], ['fängt', 'ergreift'], ['Hasen'], ['ernährt', 'nährt', 'füttert'], ['ihn']] },
   { q: 'Übersetze: <b>Quō curris? Ad vīllam currō, nam ibi cēna est.</b> (nam: denn; ibi: dort)', m: 'Wohin läufst du? Ich laufe zum Landhaus, denn dort gibt es die Mahlzeit (dort ist die Mahlzeit).', k: [['wohin'], ['läufst du'], ['ich laufe'], ['zum Landhaus', 'zum Landgut', 'zur Villa', 'zum Haus'], ['Mahlzeit', 'Essen']] },
   { q: 'Übersetze: <b>Parentēs equōs bene alunt. Certē equī eōs dēlectant.</b>', m: 'Die Eltern ernähren die Pferde gut. Sicher erfreuen die Pferde sie.', k: [['Eltern'], ['ernähren', 'füttern', 'nähren'], ['Pferde'], ['gut'], ['sicher', 'gewiss'], ['erfreuen']] },
+  { q: 'Übersetze: <b>Servī, dominus vōs exspectat!</b>', m: 'Sklaven, der Herr erwartet euch!', k: [['Sklaven'], ['Herr'], ['erwartet'], ['euch']] },
+  { q: 'Übersetze: <b>Fīliae mātrem adiuvant, nam officia explent.</b>', m: 'Die Töchter unterstützen die Mutter, denn sie erfüllen ihre Pflichten.', k: [['Töchter'], ['unterstützen', 'helfen'], ['Mutter'], ['denn'], ['erfüllen'], ['Pflichten']] },
 ];
 
 // ---------------------------------------------------------------------------
-// Worlds. Learn cards are for reading up only ("Nachlesen" and Spickzettel).
-// Never reorder worlds or levels: progress is stored per world id and position.
+// Worlds, in three parts: vocabulary, grammar (in the order of the teacher's
+// topic list) and translating. Learn cards are for reading up only ("Nachlesen"
+// and Spickzettel). Progress is stored per world id and level position, so the
+// worlds may move, but never reorder or remove levels of a world that is live
+// (vocab2, vocab3 and endings already hold the learner's stars).
 // ---------------------------------------------------------------------------
 const TOPICS = [
   {
-    id: 'vocab2', img: 'img/vocab2.webp', title: 'Vokabeln Lektion 2', sub: 'Die römische Hausgemeinschaft, dazu die Verben aus Salve und Lektion 1', art: 'domus', badge: 'Hausherr',
+    id: 'vocab1', part: 'Vokabeln: Salve bis Lektion 3', img: 'img/vocab2.webp', title: 'Vokabeln Salve und Lektion 1', sub: 'Die Familie, die Sklaven und kleine Wörter, die noch gefehlt haben', art: 'domus', badge: 'Familienmitglied',
+    learn: [
+      { h: 'Substantive aus Salve und Lektion 1', p: 'In Salve steht in der mittleren Spalte nur das Geschlecht: m. (Maskulinum), f. (Femininum). Ab Lektion 1 steht dort der Akkusativ.', vocab: S1_NOUNS },
+      { h: 'Kleine Wörter', vocab: S1_WORDS },
+      { h: 'Die Verben aus Salve und Lektion 1', p: 'Die übst du in der Welt „Vokabeln Lektion 2“, mit der 3. Person Singular in der mittleren Spalte.' },
+    ],
+    levels: [
+      { type: 'vmc', title: 'Familie und Sklaven', words: S1_NOUNS },
+      { type: 'vgen', title: 'Mittlere Spalte: m. oder f.?', words: S1_NOUNS },
+      { type: 'vmc', title: 'Kleine Wörter', words: S1_WORDS },
+      { type: 'vtest', title: 'Wie im Test', words: [...S1_NOUNS, ...S1_WORDS], n: 12 },
+    ],
+  },
+  {
+    id: 'vocab2', part: 'Vokabeln: Salve bis Lektion 3', img: 'img/vocab2.webp', title: 'Vokabeln Lektion 2', sub: 'Die römische Hausgemeinschaft, dazu die Verben aus Salve und Lektion 1', art: 'domus', badge: 'Hausherr',
     learn: [
       { h: 'Nomen aus Lektion 2', p: 'Bei Nomen lernst du die mittlere Spalte mit: den Akkusativ und das Geschlecht.', vocab: L2_NOUNS },
       { h: 'Verben aus Lektion 2', p: 'In Lektion 2 steht in der mittleren Spalte noch die 3. Person Singular.', vocab: L2_VERBS },
@@ -289,7 +430,7 @@ const TOPICS = [
     ],
   },
   {
-    id: 'vocab3', img: 'img/vocab3.webp', title: 'Vokabeln Lektion 3', sub: 'Auf dem Land: equus bis igitur, mit der 1. Person Singular', art: 'verba', badge: 'Gutsherr',
+    id: 'vocab3', part: 'Vokabeln: Salve bis Lektion 3', img: 'img/vocab3.webp', title: 'Vokabeln Lektion 3', sub: 'Auf dem Land: equus bis igitur, mit der 1. Person Singular', art: 'verba', badge: 'Gutsherr',
     learn: [
       { h: 'Nomen aus Lektion 3', p: 'Vorsicht bei lepus, leporem und bōs, bovem.', vocab: L3_NOUNS },
       { h: 'Verben aus Lektion 3', p: 'Ab Lektion 3 steht in der mittleren Spalte die 1. Person Singular, und die musst du unbedingt mitlernen. Bei esse lernst du alle Formen.', vocab: L3_VERBS },
@@ -306,10 +447,37 @@ const TOPICS = [
     ],
   },
   {
-    id: 'endings', img: 'img/endings.webp', title: 'Personalendungen', sub: 'Nach Osten muss tis Entchen: Person und Numerus bestimmen', art: 'tabula', badge: 'Endungs-Ente',
+    id: 'nouns', part: 'Grammatik: die Themen der Arbeit', img: 'img/translate.webp', title: 'Plural und Neutrum', sub: 'Nominativ und Akkusativ Plural, Substantive im Neutrum, Deklination bestimmen', art: 'columnae', badge: 'Deklinierer',
     learn: [
-      { h: 'Der Merkspruch', p: 'Nach Osten muss tis Entchen: Darin stecken die sechs Personalendungen für alle Konjugationen.', bullets: PERSONS.map((q, i) => `${q.ps} (${q.pron}): -${['ō (bei esse -m)', 's', 't', 'mus', 'tis', 'nt'][i]}`) },
+      { h: 'Das Arbeitsblatt „Deklinationen“', p: 'Nominativ und Akkusativ im Singular und Plural, wie im Begleitbuch G5, G9 und G11.', decl: ['filia', 'servus', 'officium', 'mater'] },
+      { h: 'Die Regeln', bullets: ['Akkusativ Singular: -um, -am, -em.', 'Nominativ Plural: -ī, -ae, -ēs.', 'Akkusativ Plural: -ōs, -ās, -ēs.', 'Neutrumregel: Nominativ und Akkusativ haben dieselbe Form. Im Plural enden sie immer auf -a.', 'Manche Formen sind mehrdeutig: labōrēs kann Nominativ oder Akkusativ Plural sein. Dann hilft das Prädikat: Ist es Plural, kann labōrēs das Subjekt sein.', 'Kongruenz: Subjekt und Prädikat stimmen im Numerus überein (servus labōrat, servī labōrant).'] },
+    ],
+    levels: [
+      { type: 'mix', title: 'Die Endungen', items: DECL_ITEMS },
+      { type: 'nplural', title: 'Plural bilden', words: ALL_NOUNS, n: 8 },
+      { type: 'mix', title: 'Neutrum', items: NEUTER_ITEMS },
+      { type: 'nform', title: 'Kasus und Numerus bestimmen', words: ALL_NOUNS, n: 10 },
+      { type: 'ndecl', title: 'Deklination und Genus', words: ALL_NOUNS, n: 8 },
+      { type: 'nnum', title: 'Numerus ändern', words: ALL_NOUNS, n: 8 },
+    ],
+  },
+  {
+    id: 'vocative', part: 'Grammatik: die Themen der Arbeit', img: 'img/pronouns.webp', title: 'Vokativ', sub: 'Der Anredefall: Aule! Lūcī! Serve!', art: 'galea', badge: 'Ausrufer',
+    learn: [
+      { h: 'Vokativ (Anredefall)', p: 'Der Vokativ ist der 6. Fall. Er hat meistens dieselbe Form wie der Nominativ, im Singular und im Plural.', bullets: ['Ausnahme 1: Wörter der o-Deklination auf -us enden auf -e (Mārcus → Mārce!, Aulus → Aule!, servus → serve!).', 'Ausnahme 2: Wörter der o-Deklination auf -ius enden auf -ī (Lūcius → Lūcī!, fīlius → fīlī!).', 'Alle anderen bleiben gleich: Cornēlia!, pater!, Līberī!, Servī!'] },
+    ],
+    levels: [
+      { type: 'mix', title: 'Der Anredefall', items: VOC_ITEMS },
+      { type: 'nvoc', title: 'Vokativ bilden', words: ['dominus', 'servus', 'filius', 'avus', 'equus', 'Marcus', 'Aulus', 'Lucius', 'Decius', 'Publius', 'Cornelia', 'pater', 'mater', 'puer', 'domina', 'soror'], n: 10 },
+      { type: 'mix', title: 'Vokativ im Satz', items: VOC_SENT_ITEMS },
+    ],
+  },
+  {
+    id: 'endings', part: 'Grammatik: die Themen der Arbeit', img: 'img/endings.webp', title: 'Personalendungen und Verbformen', sub: 'Nach Osten muss tis Entchen: Formen bestimmen, bilden und verändern', art: 'tabula', badge: 'Endungs-Ente',
+    learn: [
+      { h: 'Der Merkspruch', p: 'Nach Osten muss tis Entchen: Darin stecken die sechs Personalendungen für alle Konjugationen. An der Endung siehst du, wer etwas tut, dazu braucht man im Lateinischen kein Personalpronomen.', bullets: PERSONS.map((q, i) => `${q.ps} (${q.pron}): -${['ō (bei esse -m)', 's', 't', 'mus', 'tis', 'nt'][i]}`) },
       { h: 'So bestimmst du eine Form', p: 'Markiere die Personalendung, bestimme Person und Numerus und schreib das deutsche Personalpronomen dazu: dēlectātis, 2. P. Pl. (ihr).' },
+      { h: 'Kongruenz', p: 'Subjekt und Prädikat stimmen im Numerus überein: Dominus audit, dominī audiunt.' },
     ],
     levels: [
       { type: 'mix', title: 'Der Merkspruch', items: ENDING_ITEMS },
@@ -318,27 +486,27 @@ const TOPICS = [
       { type: 'vend', title: 'Endung ergänzen', forms: SHEET_END },
       { type: 'vend', title: 'Noch mehr Endungen', words: CONJ_VERBS, n: 10 },
       { type: 'vtrans', title: 'Formen übersetzen', words: FORM_VERBS, n: 10 },
+      { type: 'vpred', title: 'Prädikat zum Subjekt', subjects: PRED_SUBJECTS, words: PRED_VERBS, n: 8 },
+      { type: 'vpform', title: 'Formen zu ego, tū, nōs, vōs', words: CONJ_VERBS, n: 8 },
+      { type: 'vnum', title: 'Numerus ändern', words: FORM_VERBS, n: 8 },
     ],
   },
   {
-    id: 'stem', img: 'img/stem.webp', title: 'Stamm, Aussprechvokal, Endung', sub: 'Geteilt oder gedrittelt? Und welche Konjugation ist es?', art: 'columnae', badge: 'Baumeister',
+    id: 'stem', part: 'Grammatik: die Themen der Arbeit', img: 'img/stem.webp', title: 'Konjugationsschema', sub: 'Das Arbeitsblatt „Konjugationen“: a-, e-, i-, gemischte und konsonantische Konjugation', art: 'columnae', badge: 'Baumeister',
     learn: [
-      { h: 'Geteilt oder gedrittelt?', p: 'Eine Verbform besteht aus dem Stamm und der Personalendung (geteilt: adiuvā-mus, gaude-ō). Manchmal steht dazwischen ein Aussprechvokal, damit man die Form aussprechen kann (gedrittelt: lūd-i-t, audi-u-nt).', bullets: ['a- und e-Konjugation: nie ein Aussprechvokal (ama-nt, gaude-ō)', 'i-Konjugation: nur in der 3. Person Plural ein u (audi-u-nt)', 'konsonantische Konjugation: i, in der 3. Person Plural u (lūd-i-t, lūd-u-nt), nur lūd-ō hat keinen', 'gemischte Konjugation: in der 3. Person Plural ein u (capi-u-nt)'] },
+      { h: 'Das Konjugationsschema', p: 'Wie im Begleitbuch G13 und auf dem Arbeitsblatt „Konjugationen“. Präge dir die Endungen ein, die Personalendungen sind für alle Konjugationen gleich.', tables: SCHEME_VERBS },
+      { h: 'Geteilt oder gedrittelt?', p: 'Eine Verbform besteht aus Stamm und Personalendung (vide-ō, rogā-mus). Manchmal erleichtert ein Aussprechvokal (in deiner Mappe: Bindevokal) die Aussprache: quaer-i-t, audi-u-nt.', bullets: ['a-Konjugation: In der 1. Person verschluckt das -ō das a: rog-ō.', 'a- und e-Konjugation: kein Aussprechvokal (roga-nt, vide-ō).', 'i- und gemischte Konjugation: nur in der 3. Person Plural ein u (audi-u-nt, capi-u-nt).', 'konsonantische Konjugation: i, in der 3. Person Plural u (quaer-i-s, quaer-u-nt), nur quaer-ō hat keinen.'] },
       { h: 'So erkennst du die Konjugation', p: 'Am Infinitiv oder spätestens an der 1. Person Singular:', conj: CONJ_ORDER },
-      { h: 'Verben nach Konjugation', conjList: CONJ_ORDER, p: 'esse ist unregelmäßig und gehört zu keiner Konjugation.' },
     ],
     levels: [
-      { type: 'mix', title: 'Die Bausteine', items: STEM_ITEMS },
-      { type: 'vsplit', title: 'Wie auf dem Diagnosebogen', forms: SHEET_SPLIT },
-      { type: 'vvowel', title: 'Mit Aussprechvokal?', words: CONJ_VERBS, n: 8 },
-      { type: 'mix', title: 'Wie auf dem Förderblatt', items: SHEET2_ITEMS },
-      { type: 'vsplit', title: 'Trennen', words: CONJ_VERBS, n: 10 },
       { type: 'conj', title: 'Welche Konjugation?', words: CONJ_VERBS, n: 10 },
-      { type: 'sort', title: 'Sortieren', prompt: 'Zu welcher Konjugation gehört das Verb?', buckets: CONJ_ORDER.map(k => CONJ[k].name), items: sortItems(['amare', 'respondere', 'audire', 'ludere', 'capere', 'salutare', 'gaudere', 'venire', 'alere', 'cupere', 'caedere', 'tenere']) },
+      { type: 'vtable', title: 'Schema: rogāre, vidēre, audīre', words: ['rogare', 'videre', 'audire'] },
+      { type: 'vtable', title: 'Schema: quaerere, capere', words: ['quaerere', 'capere'] },
+      { type: 'vsplit', title: 'Stamm, Aussprechvokal, Endung', forms: SHEET_SPLIT },
     ],
   },
   {
-    id: 'esse', img: 'img/esse.webp', title: 'Die Formen von esse', sub: 'sum, es, est, sumus, estis, sunt', art: 'galea', badge: 'Seinsforscher',
+    id: 'esse', part: 'Grammatik: die Themen der Arbeit', img: 'img/esse.webp', title: 'Die Formen von esse', sub: 'sum, es, est, sumus, estis, sunt', art: 'galea', badge: 'Seinsforscher',
     learn: [
       { h: 'esse (unregelmäßig)', p: 'esse gehört zu keiner Konjugation, die Formen lernst du auswendig. Die Personalendungen erkennst du trotzdem: Nur die ich-Form endet auf -m.', tables: ['esse'] },
       { h: 'esse und amāre', bullets: AMARE_ESSE.map(([a, e]) => `${a} – ${e}`) },
@@ -351,9 +519,9 @@ const TOPICS = [
     ],
   },
   {
-    id: 'pronouns', img: 'img/pronouns.webp', title: 'Personalpronomen', sub: 'ego, tū, nōs, vōs und eum, eam, eōs, eās', art: 'laurus', badge: 'Pronomen-Profi',
+    id: 'pronouns', part: 'Grammatik: die Themen der Arbeit', img: 'img/pronouns.webp', title: 'Personalpronomen', sub: 'ego, tū, nōs, vōs und eum, eam, eōs, eās', art: 'laurus', badge: 'Pronomen-Profi',
     learn: [
-      { h: 'Personalpronomen der 1. und 2. Person', p: 'Der Nominativ (wer?) steht als Subjekt, der Akkusativ (wen?) als Objekt.', bullets: ['ego, mē: ich, mich', 'tū, tē: du, dich', 'nōs, nōs: wir, uns', 'vōs, vōs: ihr, euch'] },
+      { h: 'Personalpronomen der 1. und 2. Person', p: 'Im Nominativ stehen sie nur, wenn das Subjekt betont werden soll (Ego leporēs amō, quid tū amās?). Der Akkusativ (wen?) steht als Objekt.', bullets: ['ego, mē: ich, mich', 'tū, tē: du, dich', 'nōs, nōs: wir, uns', 'vōs, vōs: ihr, euch'] },
       { h: 'Die 3. Person im Akkusativ', p: 'eum, eam, eōs und eās ersetzen ein Nomen, das schon genannt wurde. Sie richten sich nach Geschlecht und Zahl dieses Nomens.', bullets: ['eum: ihn (ein Maskulinum)', 'eam: sie (ein Femininum)', 'eōs: sie (mehrere, maskulin)', 'eās: sie (mehrere, feminin)'] },
     ],
     levels: [
@@ -362,12 +530,13 @@ const TOPICS = [
       { type: 'vpron', title: 'Welches Pronomen passt?', words: FORM_VERBS, n: 10 },
       { type: 'mix', title: 'Pronomen übersetzen', items: PRON_SENT_ITEMS },
       { type: 'mix', title: 'Nomen ersetzen', items: PRON_REPLACE_ITEMS },
+      { type: 'mix', title: 'Pronomen einsetzen', items: PRON_FILL_ITEMS },
     ],
   },
   {
-    id: 'direction', img: 'img/direction.webp', title: 'Adverbiale Bestimmung der Richtung', sub: 'quō? wohin? in und ad mit dem Akkusativ', art: 'domus', badge: 'Wegweiser',
+    id: 'direction', part: 'Grammatik: die Themen der Arbeit', img: 'img/direction.webp', title: 'Adverbiale Bestimmung der Richtung', sub: 'quō? wohin? in und ad mit dem Akkusativ', art: 'domus', badge: 'Wegweiser',
     learn: [
-      { h: 'Wohin?', p: 'Die adverbiale Bestimmung der Richtung antwortet auf die Frage quō? (wohin?). Sie besteht aus in oder ad und einem Akkusativ. Markiere sie mit einer eckigen Klammer.', bullets: ['in + Akk.: in (… hinein), Aulus [in hortum] currit: Aulus läuft [in den Garten].', 'ad + Akk.: zu (… hin), Puerī [ad leporēs] īre cupiunt: Die Jungen wollen [zu den Hasen] gehen.', 'ubi? fragt nach dem Ort (wo?), quō? nach der Richtung (wohin?).'] },
+      { h: 'Wohin?', p: 'Nach der Richtung fragt man mit „Wohin?“. Im Lateinischen antwortet man darauf mit in oder ad und einem Substantiv im Akkusativ. Markiere sie mit einer eckigen Klammer.', bullets: ['in + Akk.: in (… hinein), Lūcius et Aulus [in hortum] currunt: Lucius und Aulus laufen [in den Garten].', 'ad + Akk.: zu (… hin), Puerī [ad leporēs] īre cupiunt: Die Jungen wollen [zu den Hasen] gehen.', 'ubi? fragt nach dem Ort (wo?), quō? nach der Richtung (wohin?).'] },
     ],
     levels: [
       { type: 'mix', title: 'Wohin?', items: DIR_ITEMS },
@@ -375,25 +544,16 @@ const TOPICS = [
     ],
   },
   {
-    id: 'villa', img: 'img/villa.webp', title: 'Die villa rustica', sub: 'Das römische Landgut', art: 'columnae', badge: 'Gutsverwalter',
+    id: 'translate', part: 'Übersetzen: Teil 1 der Arbeit', img: 'img/translate.webp', title: 'Übersetzen', sub: 'Sätze und ganze Texte mit allem aus Salve bis Lektion 3', art: 'laurus', badge: 'Übersetzer',
     learn: [
-      { h: 'Was ist eine villa rustica?', p: 'Ein römisches Landgut mittlerer Größe, auf dem bis zu fünfzig Arbeitskräfte beschäftigt waren. Der Eigentümer wohnte meist in der Stadt, deshalb führte ein Verwalter, der vilicus, den Betrieb. Zur villa rustica gehörten ein Wohnhaus, Unterkünfte für die Arbeiter und Wirtschaftsgebäude.' },
+      { h: 'So gehst du vor', bullets: ['Such zuerst das Prädikat und bestimme an der Personalendung, wer etwas tut.', 'Such dann das Subjekt (wer?, Nominativ) und das Objekt (wen?, Akkusativ). Achte auf Singular und Plural.', 'Ist eine Form mehrdeutig (labōrēs, officia), hilft das Prädikat: Stimmt der Numerus?', 'Ein Vokativ (Aule!, serve!) spricht jemanden an.', 'in oder ad mit Akkusativ: Wohin geht es?', 'eum, eam, eōs, eās: Welches Nomen ersetzen sie?'] },
+      { h: 'Zum Üben auf Papier', p: 'Übersetze den Lektionstext 3 (Schülerbuch S. 27) und vergleiche mit dem Arbeitsblatt „Hasen in Gefahr“.' },
     ],
     levels: [
-      { type: 'swipe', title: 'Stimmt das?', items: VILLA_ITEMS, prompt: 'Stimmt die Aussage?', yes: 'Stimmt', no: 'Stimmt nicht' },
-      { type: 'mix', title: 'Das Landgut', items: VILLA_MC },
-    ],
-  },
-  {
-    id: 'translate', img: 'img/translate.webp', title: 'Übersetzen', sub: 'Formen und Sätze mit allem aus Lektion 2 und 3', art: 'laurus', badge: 'Übersetzer',
-    learn: [
-      { h: 'So gehst du vor', bullets: ['Such zuerst das Prädikat und bestimme an der Personalendung, wer etwas tut.', 'Such dann das Subjekt (wer?) und das Objekt im Akkusativ (wen?).', 'in oder ad mit Akkusativ: Wohin geht es?', 'eum, eam, eōs, eās: Welches Nomen ersetzen sie?'] },
-    ],
-    levels: [
-      { type: 'vwho', title: 'Wer tut es?', words: FORM_VERBS, n: 10 },
-      { type: 'vswipe', title: 'Passt das?', words: FORM_VERBS, n: 12 },
-      { type: 'vtrans', title: 'Formen übersetzen', words: FORM_VERBS, n: 12 },
-      { type: 'write', title: 'Sätze übersetzen', items: TRANSLATE_WRITE },
+      { type: 'mix', title: 'Sätze verstehen', items: SENT_ITEMS },
+      { type: 'write', title: 'Kurze Sätze', items: TRANSLATE_WRITE },
+      { type: 'write', title: 'Text: Im Haus', items: [TEXTS[0]] },
+      { type: 'write', title: 'Text: Auf dem Land', items: [TEXTS[1]] },
     ],
   },
 ];

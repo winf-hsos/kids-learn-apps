@@ -12,6 +12,8 @@ Object.assign(TYPE_ICON, {
   vacc: TYPE_ICON.write, vnom: TYPE_ICON.write, vtest: TYPE_ICON.write, vfirst: TYPE_ICON.write,
   vbuild: TYPE_ICON.write, vtable: TYPE_ICON.write, vtrans: TYPE_ICON.write, conj: TYPE_ICON.sort,
   vpn: TYPE_ICON.mc, vend: TYPE_ICON.write, vsplit: TYPE_ICON.mc, vvowel: TYPE_ICON.mc, vpron: TYPE_ICON.mc,
+  vgen: TYPE_ICON.mc, nplural: TYPE_ICON.write, nform: TYPE_ICON.mc, ndecl: TYPE_ICON.mc, nnum: TYPE_ICON.write,
+  ntable: TYPE_ICON.write, nvoc: TYPE_ICON.write, vpred: TYPE_ICON.write, vpform: TYPE_ICON.write, vnum: TYPE_ICON.write,
 });
 
 const plain = s => s.normalize('NFD').replace(/[̄̆]/g, '').normalize('NFC');
@@ -120,6 +122,12 @@ function midField(id) {
 }
 
 const ARTICLES = ['', 'der ', 'die ', 'das ', 'ein ', 'eine '];
+// Nouns from "Salve" (midG) have only the gender in the book's middle column.
+const GENDER_WORDS = { 'm.': ['m', 'maskulin', 'maskulinum', 'männlich'], 'f.': ['f', 'feminin', 'femininum', 'weiblich'], 'n.': ['n', 'neutrum', 'sächlich'] };
+function genderField(id) {
+  const g = NOUNS[id].g.replace(' Pl.', '');
+  return { label: 'Geschlecht (m., f. oder n.)', accept: GENDER_WORDS[g], strict: true, sol: g };
+}
 function accField(id) {
   const n = NOUNS[id];
   return {
@@ -134,7 +142,7 @@ function meaningField(id) {
 }
 
 function explain(id) {
-  if (NOUNS[id]) { const n = NOUNS[id]; return `<b>${n.la}, ${n.acc}</b> ${n.g}: ${n.de.join(', ')}${n.note ? ` (${n.note})` : ''}.`; }
+  if (NOUNS[id]) { const n = NOUNS[id]; return `<b>${n.midG ? n.la : `${n.la}, ${n.acc}`}</b> ${n.g}: ${n.de.join(', ')}${n.note ? ` (${n.note})` : ''}.`; }
   if (VERBS[id]) { const v = VERBS[id]; return `<b>${v.inf}, ${formOf(id, midOf(id))}</b>: ${deOf(id)}. ${CONJ[v.conj] ? CONJ[v.conj].name : 'unregelmäßig'}.`; }
   const w = WORDS[id]; return `<b>${w.la}</b>${w.kind ? ` (${w.kind})` : ''}: ${w.de.join(', ')}.`;
 }
@@ -202,6 +210,7 @@ const splitForm = key => { const [id, p] = key.split('.'); return { id, p: +p };
 // Like the test: nouns with accusative and meaning, verbs with 1st person and meaning.
 function typedItem(lv, id, ref) {
   if (VERBS[id]) return { kind: 'type', q: plain(VERBS[id].inf), lead: 'Mittlere Spalte und Bedeutung, wie im Test.', fields: [midField(id), infField(id)], x: explain(id), ref, hint: [midOf(id) ? `Im Buch steht hier die ${PERSONS[midOf(id)].name}, die Form für „${PERSONS[midOf(id)].pron}“.` : firstHints(id)[1] || firstHints(id)[0], ...meaningHints(id)].slice(0, 3) };
+  if (NOUNS[id] && NOUNS[id].midG) return { kind: 'type', q: plain(NOUNS[id].la), lead: 'Geschlecht und Bedeutung, wie in der mittleren Spalte.', fields: [genderField(id), meaningField(id)], x: explain(id), ref, hint: [GENDER_HINT, ...meaningHints(id)].slice(0, 3) };
   if (NOUNS[id]) return { kind: 'type', q: plain(NOUNS[id].la), lead: 'Akkusativ und Bedeutung, wie im Test.', fields: [accField(id), meaningField(id)], x: explain(id), ref, hint: [accHints(id)[0], ...meaningHints(id)].filter(Boolean).slice(0, 3) };
   if (WORDS[id]) return { kind: 'type', q: plain(WORDS[id].la), lead: 'Was heißt das?', fields: [meaningField(id)], x: explain(id), ref, hint: meaningHints(id) };
   return null;
@@ -274,28 +283,27 @@ function swipeItem(lv, key, ref) {
 
 // ---------------------------------------------------------------------------
 // Building blocks of a verb form: stem, Aussprechvokal (if any) and personal
-// ending, as in the worksheets ("geteilt oder gedrittelt"): audi-u-nt, lūd-i-t,
-// gaude-ō, adiuvā-mus. The mixed conjugation splits like the i-conjugation
-// (the stem ends in i), but only capi-ō and capi-u-nt are asked, the other
-// persons are not covered by the material. The a-conjugation 1st person merges
-// ā and ō (amō) and is left out, as is esse.
+// ending, as in the grammar book and the worksheets ("geteilt oder gedrittelt"):
+// audi-u-nt, lūd-i-t, gaude-ō, adiuvā-mus, capi-s. Some class notes call the
+// vowel Bindevokal. In the a-conjugation 1st person the ending "swallows" the a
+// of the stem: rog-ō. esse is left out.
 // ---------------------------------------------------------------------------
 const PERS_END = ['ō', 's', 't', 'mus', 'tis', 'nt'];
 const MERKSPRUCH = 'Nach Osten muss tis Entchen: -ō, -s, -t, -mus, -tis, -nt.';
 function partsOf(id, p) {
   const v = VERBS[id], base = plain(v.inf).slice(0, -3), e = plain(PERS_END[p]);
   return {
-    a: p === 0 ? null : [base + 'a', '', e],
+    a: [p === 0 ? base : base + 'a', '', e],
     e: [base + 'e', '', e],
     i: [base + 'i', p === 5 ? 'u' : '', e],
     cons: [base, p === 0 ? '' : p === 5 ? 'u' : 'i', e],
-    mixed: p === 0 || p === 5 ? [base + 'i', p === 5 ? 'u' : '', e] : null,
+    mixed: [base + 'i', p === 5 ? 'u' : '', e],
   }[v.conj] || null;
 }
 const joinParts = ([st, vo, en]) => [st, vo, en].filter(Boolean).join('-');
 const SPLIT_HINTS = [
   `Fang hinten an: Welche Personalendung hat die Form? ${MERKSPRUCH}`,
-  'Ein Aussprechvokal steht zwischen Stamm und Endung, damit man die Form aussprechen kann: bei der konsonantischen Konjugation (lūd-i-t, lūd-u-nt) und in der 3. Person Plural der i-Konjugation (audi-u-nt). Bei der a- und e-Konjugation gibt es keinen.',
+  'Ein Aussprechvokal (in deiner Mappe: Bindevokal) steht zwischen Stamm und Endung, damit man die Form aussprechen kann: bei der konsonantischen Konjugation (lūd-i-t, lūd-u-nt) und in der 3. Person Plural der i- und der gemischten Konjugation (audi-u-nt, capi-u-nt). Bei der a- und e-Konjugation gibt es keinen.',
 ];
 function splitExplain(id, p) {
   const [st, vo, en] = partsOf(id, p);
@@ -350,6 +358,165 @@ function pronItem(lv, key, ref) {
   return mcFrom({ q: `Welches Pronomen passt zu <b>${plain(formOf(id, p))}</b>?`, o: [PRON_NOM[p], ...Object.values(PRON_NOM).filter(x => x !== PRON_NOM[p])], a: 0, x: `<b>${PRON_NOM[p]} ${formOf(id, p)}</b>: ${deOf(id, p)}. Die Endung -${plain(p === 0 && VERBS[id].forms ? 'm' : PERS_END[p])} zeigt die ${PERSONS[p].name}.` }, ref, { hint: [MERKSPRUCH, `Die Endung von ${plain(formOf(id, p))} gehört zu „${PERSONS[p].pron}“.`, 'ego: ich · tū: du · nōs: wir · vōs: ihr'] });
 }
 
+// ---------------------------------------------------------------------------
+// Nouns in the singular and plural, as on the class's worksheet "Deklinationen"
+// (nominative and accusative so far), with declension, gender and the vocative.
+// A noun sets d ('a', 'o' or 'kons') and pl: [nominative plural, accusative
+// plural]. Nouns that only exist in the plural (g ends in "Pl.") keep their
+// plural forms in la and acc. Case keys: "nounId.c", c = 0 Nom. Sg., 1 Akk. Sg.,
+// 2 Nom. Pl., 3 Akk. Pl.
+// ---------------------------------------------------------------------------
+const DECL = { a: 'a-Deklination', o: 'o-Deklination', kons: 'konsonantische Deklination' };
+const CASE_NAMES = ['Nominativ Singular', 'Akkusativ Singular', 'Nominativ Plural', 'Akkusativ Plural'];
+// The model words of the worksheet, one per column.
+const DECL_MODEL = {
+  a: 'fīlia, fīliam · fīliae, fīliās', o: 'servus, servum · servī, servōs',
+  on: 'officium, officium · officia, officia', kons: 'māter, mātrem · mātrēs, mātrēs',
+};
+const GENDER_HINT = 'Bei vielen Substantiven erkennst du das Geschlecht an der Endung: -us ist meist maskulin (m.), -a feminin (f.), -um Neutrum (n.).';
+const onlyPl = n => n.g.includes('Pl.');
+const genusOf = n => n.g.replace(' Pl.', '');
+const declKey = n => n.d === 'o' && genusOf(n) === 'n.' ? 'on' : n.d;
+function caseForms(id) {
+  const n = NOUNS[id];
+  return onlyPl(n) ? [null, null, n.la, n.acc] : [n.la, n.acc, ...(n.pl || [null, null])];
+}
+const declNouns = lv => lv.words.filter(id => NOUNS[id] && NOUNS[id].d && caseForms(id)[2]);
+const singNouns = lv => declNouns(lv).filter(id => !onlyPl(NOUNS[id]));
+// Every case a form can stand for: officia -> [2, 3], labōrēs -> [2, 3].
+const casesOf = (id, form) => caseForms(id).map((f, i) => f && plain(f) === plain(form) ? i : -1).filter(i => i >= 0);
+function caseName(cs) {
+  if (cs.length === 2 && Math.floor(cs[0] / 2) === Math.floor(cs[1] / 2)) return `Nominativ oder Akkusativ ${cs[0] < 2 ? 'Singular' : 'Plural'}`;
+  return cs.map(c => CASE_NAMES[c]).join(' oder ');
+}
+const declRule = id => `${DECL[NOUNS[id].d].replace('konsonantische ', 'konsonantischen ')}${genusOf(NOUNS[id]) === 'n.' ? ' (Neutrum)' : ''}, wie ${DECL_MODEL[declKey(NOUNS[id])]}.`;
+const declHints = id => {
+  const n = NOUNS[id];
+  return [
+    'Schau auf den Akkusativ Singular in der mittleren Spalte: -am heißt a-Deklination, -um o-Deklination, -em konsonantische Deklination.',
+    `${plain(n.la)} gehört zur ${declRule(id)}`,
+    genusOf(n) === 'n.' ? 'Beim Neutrum sind Nominativ und Akkusativ immer gleich, im Plural enden beide auf -a.' : null,
+  ].filter(Boolean);
+};
+function nounExplain(id) {
+  const n = NOUNS[id], f = caseForms(id);
+  return `<b>${n.la}</b> (${DECL[n.d]}, ${genusOf(n)}): ${onlyPl(n) ? 'nur Plural' : `Sg. ${f[0]}, ${f[1]}`} · Pl. ${f[2]}, ${f[3]}.`;
+}
+// One key per distinct form, so officium (Nom. and Akk. Sg.) is asked once.
+function caseKeys(lv, ids) {
+  return ids.flatMap(id => {
+    const seen = new Set();
+    return caseForms(id).map((f, c) => f && !seen.has(plain(f)) && seen.add(plain(f)) ? `${id}.${c}` : null).filter(Boolean);
+  });
+}
+const caseOfKey = key => { const [id, c] = key.split('.'); return { id, c: +c }; };
+
+// Gender as in the middle column (m., f., n.).
+function genderItem(lv, id, ref) {
+  const n = NOUNS[id]; if (!n) return null;
+  const g = genusOf(n), opts = ['m.', 'f.', 'n.'];
+  return mcFrom({ q: `Welches Geschlecht hat <b>${plain(n.la)}</b>?`, o: [g, ...opts.filter(o => o !== g)].map(o => `${o} (${{ 'm.': 'Maskulinum', 'f.': 'Femininum', 'n.': 'Neutrum' }[o]})`), a: 0, x: explain(id) }, ref, { hint: [GENDER_HINT, ...meaningHints(id).slice(0, 1)] });
+}
+// Nominative and accusative plural from the two singular forms.
+function pluralItem(lv, id, ref) {
+  const n = NOUNS[id]; if (!n || !n.pl || onlyPl(n)) return null;
+  const [ns, as, np, ap] = caseForms(id);
+  const trap = (want, others) => others.filter(([f]) => plain(f) !== plain(want)).map(([f, h]) => ({ answers: [f], hint: h }));
+  return {
+    kind: 'type', q: `${plain(ns)}, ${plain(as)}`, lead: 'Bilde den Nominativ Plural und den Akkusativ Plural.', ref, x: nounExplain(id), hint: declHints(id),
+    fields: [
+      { label: 'Nominativ Plural', accept: [np], strict: true, sol: np, traps: trap(np, [[ap, 'Das ist der Akkusativ Plural.'], [ns, 'Das ist der Nominativ Singular.']]) },
+      { label: 'Akkusativ Plural', accept: [ap], strict: true, sol: ap, traps: trap(ap, [[np, 'Das ist der Nominativ Plural.'], [as, 'Das ist der Akkusativ Singular.']]) },
+    ],
+  };
+}
+// Case and number of one form; some forms fit two cases ("Denke daran, dass Formen mehrdeutig sein können").
+const CASE_OPTIONS = [...CASE_NAMES, 'Nominativ oder Akkusativ Singular', 'Nominativ oder Akkusativ Plural'];
+function formItem(lv, key, ref) {
+  const { id, c } = caseOfKey(key); if (!NOUNS[id]) return null;
+  const form = caseForms(id)[c]; if (!form) return null;
+  const right = caseName(casesOf(id, form));
+  const wrong = shuffle(CASE_OPTIONS.filter(o => o !== right)).slice(0, 3);
+  return mcFrom({ q: `<div class="type-lead">Denk daran: Manche Formen sind mehrdeutig.</div>Bestimme Kasus und Numerus: <b>${plain(form)}</b>`, o: [right, ...wrong], a: 0, x: `<b>${form}</b>: ${right}. ${nounExplain(id)}` }, ref, { hint: [plain(form) === plain(NOUNS[id].la) ? declHints(id)[0] : `${plain(form)} kommt von ${NOUNS[id].la}.`, ...declHints(id).slice(1)] });
+}
+// Declension and gender, like the columns of the exercise sheet.
+const DECL_OPTIONS = ['o-Deklination, m.', 'o-Deklination, n.', 'a-Deklination, f.', 'konsonantische Deklination, m.', 'konsonantische Deklination, f.'];
+function declItem(lv, id, ref) {
+  const n = NOUNS[id]; if (!n || !n.d) return null;
+  const right = `${DECL[n.d]}, ${genusOf(n)}`;
+  return mcFrom({ q: `Zu welcher Deklination gehört <b>${plain(n.la)}</b>${n.midG || onlyPl(n) ? '' : ` (${plain(n.acc)})`}, und welches Genus hat es?`, o: [right, ...shuffle(DECL_OPTIONS.filter(o => o !== right)).slice(0, 3)], a: 0, x: nounExplain(id) }, ref, { hint: [declHints(id)[0], GENDER_HINT] });
+}
+// Change the number and keep the case: frātrem -> frātrēs, sorōrēs -> soror / sorōrem.
+function numItem(lv, key, ref) {
+  const { id, c } = caseOfKey(key), n = NOUNS[id]; if (!n || onlyPl(n) || !n.pl) return null;
+  const forms = caseForms(id), form = forms[c], cs = casesOf(id, form), toPl = c < 2;
+  const accept = [...new Set(cs.map(k => forms[toPl ? k + 2 : k - 2]))];
+  const same = forms.filter((f, k) => (k < 2) === toPl && plain(f) !== plain(form));
+  return {
+    kind: 'type', q: plain(form), lead: `Verändere den Numerus: Setze die Form in den <b>${toPl ? 'Plural' : 'Singular'}</b>, der Kasus bleibt gleich.`, ref, x: `<b>${form}</b> (${caseName(cs)}) → <b>${accept.join(' / ')}</b>. ${nounExplain(id)}`, hint: [`${plain(form)} ist ${caseName(cs)}.`, ...declHints(id).slice(1)],
+    fields: [{ label: toPl ? 'Plural' : 'Singular', accept, strict: true, sol: accept.join(' / '), traps: same.map(f => ({ answers: [f], hint: `Das ist noch der ${toPl ? 'Singular' : 'Plural'}.` })) }],
+  };
+}
+// The worksheet's table for one noun.
+function nounTableItem(lv, id, ref) {
+  const n = NOUNS[id]; if (!n || onlyPl(n) || !n.pl) return null;
+  const f = caseForms(id);
+  return { kind: 'type', q: `${plain(n.la)} <small>${n.g}</small>`, lead: 'Fülle die Tabelle aus wie auf dem Arbeitsblatt „Deklinationen“.', ref, x: nounExplain(id), hint: declHints(id),
+    fields: CASE_NAMES.map((name, i) => ({ label: name, accept: [f[i]], strict: true, sol: f[i] })) };
+}
+// Vocative: like the nominative, except o-declension nouns in -us (-e) and -ius (-ī).
+const VOC_RULE = 'Der Vokativ (Anredefall) sieht aus wie der Nominativ. Ausnahmen: Wörter der o-Deklination auf -us bekommen -e (Mārcus → Mārce), Wörter auf -ius bekommen -ī (Lūcius → Lūcī).';
+function vocOf(la, d) {
+  if (d === 'o' && /ius$/.test(la)) return la.slice(0, -3) + 'ī';
+  if (d === 'o' && /us$/.test(la)) return la.slice(0, -2) + 'e';
+  return la;
+}
+// Keys are noun ids or names from the app's NAMES ({ la, d }).
+const vocEntry = key => NOUNS[key] ? NOUNS[key] : (typeof NAMES !== 'undefined' && NAMES[key]) || null;
+function vocItem(lv, key, ref) {
+  const n = vocEntry(key); if (!n || onlyPl(n)) return null;
+  const v = vocOf(n.la, n.d), same = plain(v) === plain(n.la);
+  return {
+    kind: 'type', q: plain(n.la), lead: 'Sprich an: Wie lautet der Vokativ?', ref, hint: [VOC_RULE, same ? `${plain(n.la)} endet nicht auf -us.` : `${plain(n.la)} gehört zur o-Deklination und endet auf -${/ius$/.test(n.la) ? 'ius' : 'us'}.`],
+    x: `<b>${n.la}</b> → Vokativ <b>${v}</b>${same ? ', wie der Nominativ' : ''}.`,
+    fields: [{ label: 'Vokativ', accept: [v], strict: true, sol: v, traps: same ? [] : [{ answers: [n.la], hint: 'Das ist der Nominativ. Bei Wörtern auf -us und -ius ändert sich die Endung.' }] }],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Verb forms as in the practice test: the predicate for a subject (keys
+// "nounId.num.verbId", num 0 singular, 1 plural), the form for a pronoun
+// (ego: audīre -> audiō) and changing the number (capit -> capiunt).
+// ---------------------------------------------------------------------------
+function predKeys(lv) {
+  const subj = lv.subjects.filter(id => NOUNS[id] && NOUNS[id].pl || NOUNS[id] && onlyPl(NOUNS[id]));
+  const keys = subj.flatMap(s => [0, 1].filter(k => k === 1 || !onlyPl(NOUNS[s])).flatMap(k => lv.words.map(v => `${s}.${k}.${v}`)));
+  return sample(lv, keys);
+}
+function predItem(lv, key, ref) {
+  const [s, k, id] = key.split('.'); const n = NOUNS[s], v = VERBS[id]; if (!n || !v) return null;
+  const subj = +k ? caseForms(s)[2] : n.la, p = +k ? 5 : 2, f = formOf(id, p), other = formOf(id, +k ? 2 : 5);
+  return {
+    kind: 'type', q: `<span class="la-head">${plain(subj)}</span> … (${plain(v.inf)})`, lead: 'Bilde die passende Form des Prädikats.', ref,
+    x: `<b>${subj}</b> ist ${+k ? 'Plural' : 'Singular'}, also die ${PERSONS[p].name}: <b>${subj} ${f}</b>.`, hint: [`Ist ${plain(subj)} ein Wort oder sind es mehrere? ${+k ? 'Plural' : 'Singular'} braucht die ${PERSONS[p].name}.`, `Die Endung der ${PERSONS[p].name} ist -${PERS_END[p]}. ${plain(v.inf)} gehört zur ${classDat(id)}.`],
+    fields: [{ label: 'Prädikat', accept: [f, `${subj} ${f}`], strict: true, sol: f, traps: [{ answers: [other, `${subj} ${other}`], hint: `Das passt zu einem Subjekt im ${+k ? 'Singular' : 'Plural'}. ${plain(subj)} ist ${+k ? 'Plural' : 'Singular'}.` }] }],
+  };
+}
+function pronFormItem(lv, key, ref) {
+  const { id, p } = splitForm(key), v = VERBS[id]; if (!v || !PRON_NOM[p]) return null;
+  const f = formOf(id, p);
+  const traps = PERSONS.map((q, i) => ({ answers: i === p ? [] : [formOf(id, i)], hint: `Das ist die ${q.name} (${q.pron}).` })).filter(t => t.answers.length);
+  return { kind: 'type', q: `<span class="la-head">${PRON_NOM[p]}</span>: ${plain(v.inf)}`, lead: 'Bilde zum Personalpronomen die passende Verbform.', ref, x: `<b>${PRON_NOM[p]} ${f}</b>: ${deOf(id, p)}.`, hint: buildHints(id, p),
+    fields: [{ label: `${PERSONS[p].name}`, accept: [f, `${PRON_NOM[p]} ${f}`, `${plain(PRON_NOM[p])} ${f}`], strict: true, sol: f, traps }] };
+}
+function verbNumItem(lv, key, ref) {
+  const { id, p } = splitForm(key), v = VERBS[id]; if (!v) return null;
+  const q = (p + 3) % 6, form = formOf(id, p), f = formOf(id, q);
+  const traps = PERSONS.map((r, i) => ({ answers: i === q || i === p ? [] : [formOf(id, i)], hint: `Das ist die ${r.name}. Die Person bleibt gleich, nur der Numerus ändert sich.` })).filter(t => t.answers.length);
+  return { kind: 'type', q: plain(form), lead: `Verändere den Numerus: Setze die Form in den <b>${q > 2 ? 'Plural' : 'Singular'}</b>, die Person bleibt gleich.`, ref, x: `<b>${form}</b> (${PERSONS[p].ps}) → <b>${f}</b> (${PERSONS[q].ps}).`, hint: [`${plain(form)} ist die ${PERSONS[p].name}. Gesucht ist die ${PERSONS[q].name}.`, ...buildHints(id, q)].slice(0, 3),
+    fields: [{ label: PERSONS[q].name, accept: [f], strict: true, sol: f, traps }] };
+}
+
 const LATIN_QUIZ_TYPES = {
   vmc: { keys: lv => sample(lv, lv.words), item: mcItem },
   vacc: { keys: lv => sample(lv, lv.words), item: (lv, id, ref) => NOUNS[id] ? { kind: 'type', q: plain(NOUNS[id].la), lead: 'Wie lautet der Akkusativ?', fields: [accField(id)], x: explain(id), ref, hint: accHints(id) } : null },
@@ -367,6 +534,16 @@ const LATIN_QUIZ_TYPES = {
   vsplit: { keys: lv => sample(lv, splitKeys(lv)), item: splitItem },
   vvowel: { keys: vowelKeys, item: vowelItem },
   vpron: { keys: pronKeys, item: pronItem },
+  vgen: { keys: lv => sample(lv, lv.words.filter(id => NOUNS[id])), item: genderItem },
+  nplural: { keys: lv => sample(lv, singNouns(lv)), item: pluralItem },
+  nform: { keys: lv => sample(lv, caseKeys(lv, declNouns(lv))), item: formItem },
+  ndecl: { keys: lv => sample(lv, declNouns(lv)), item: declItem },
+  nnum: { keys: lv => sample(lv, caseKeys(lv, singNouns(lv))), item: numItem },
+  ntable: { keys: lv => sample(lv, singNouns(lv)), item: nounTableItem },
+  nvoc: { keys: lv => sample(lv, lv.words), item: vocItem },
+  vpred: { keys: predKeys, item: predItem },
+  vpform: { keys: pronKeys, item: pronFormItem },
+  vnum: { keys: lv => sample(lv, formKeys(lv).filter(k => VERBS[splitForm(k).id])), item: verbNumItem },
 };
 
 // Vocabulary trainer (src/core/trainer.js): Latin to German, as multiple choice
@@ -389,7 +566,7 @@ function vocabMatchLevel() {
 // lists of verbs per class (card.conjList) and present tense tables (card.tables).
 // ---------------------------------------------------------------------------
 function vocabRow(id) {
-  if (NOUNS[id]) { const n = NOUNS[id]; return `<tr><td class="la">${n.la}</td><td>${n.acc} <i>${n.g}</i></td><td>${n.de.join(', ')}${n.note ? `<small>${n.note}</small>` : ''}</td></tr>`; }
+  if (NOUNS[id]) { const n = NOUNS[id]; return `<tr><td class="la">${n.la}</td><td>${n.midG ? '' : n.acc + ' '}<i>${n.g}</i></td><td>${n.de.join(', ')}${n.note ? `<small>${n.note}</small>` : ''}</td></tr>`; }
   if (VERBS[id]) { const v = VERBS[id], p = midOf(id); return `<tr><td class="la">${v.inf}</td><td>${formOf(id, p)}</td><td>${deOf(id)}<small>${deOf(id, p)}</small></td></tr>`; }
   const w = WORDS[id]; return `<tr><td class="la">${w.la}</td><td><i>${w.kind || ''}</i></td><td>${w.de.join(', ')}${w.note ? `<small>${w.note}</small>` : ''}</td></tr>`;
 }
@@ -400,11 +577,19 @@ function presentTable(id) {
     `<tr><td>${q.short}</td><td class="la">${formOf(id, i)}</td><td>${deFirst(id, i)}</td></tr>`).join('')}</tbody></table>`;
 }
 
+// Nominative and accusative in both numbers, one column per noun, like the worksheet "Deklinationen".
+function declTable(ids) {
+  const head = ids.map(id => `<th>${DECL[NOUNS[id].d].replace('-Deklination', '-Dekl.').replace('konsonantische Deklination', 'kons. Dekl.')}<small>${genusOf(NOUNS[id])}</small></th>`).join('');
+  const rows = CASE_NAMES.map((c, k) => `<tr><td>${c.replace('Nominativ', 'Nom.').replace('Akkusativ', 'Akk.').replace('Singular', 'Sg.').replace('Plural', 'Pl.')}</td>${ids.map(id => `<td class="la">${caseForms(id)[k] || '–'}</td>`).join('')}</tr>`).join('');
+  return `<div class="dtab-wrap"><table class="vtab dtab"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function latinLearnExtras(c) {
   let html = '';
   if (c.vocab) html += `<table class="vtab"><tbody>${c.vocab.map(vocabRow).join('')}</tbody></table>`;
   if (c.conj) html += `<div class="conj-rules">${c.conj.map(k => `<div class="conj-rule"><b>${CONJ[k].name}</b><span class="la">${CONJ[k].example}</span><span>weil ${CONJ[k].why}.</span></div>`).join('')}</div>`;
   if (c.conjList) html += `<div class="conj-rules">${c.conjList.map(k => `<div class="conj-rule"><b>${CONJ[k].name}</b><span class="la">${verbsOf(k).map(id => `${VERBS[id].inf}, ${formOf(id, 0)}`).join(' · ')}</span></div>`).join('')}</div>`;
   if (c.tables) html += c.tables.map(presentTable).join('');
+  if (c.decl) html += declTable(c.decl);
   return { bottom: html };
 }

@@ -30,7 +30,7 @@ function quizStep() {
   // Endless runs (the trainer) add each question when it is needed.
   if (run.endless && run.i >= run.items.length) run.next();
   if (run.i >= run.items.length) {
-    if (run.mode === 'exam') return examWrite(0);
+    if (run.mode === 'exam') return run.writesFirst ? examResult() : examWrite(0);
     return finish(run.correct / run.total);
   }
   const it = run.items[run.i];

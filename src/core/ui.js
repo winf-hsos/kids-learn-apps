@@ -53,6 +53,7 @@ function heroText() {
 function homeHtml() {
   touchDaily();
   const { headline, sub } = heroText();
+  pruneMistakes();
   const nMist = Object.keys(state.mistakes).length;
   const done = WORLDS.reduce((s, t, ti) => s + t.levels.filter((_, l) => starsOf(ti, l) > 0).length, 0);
   const all = WORLDS.reduce((s, t) => s + t.levels.length, 0);
