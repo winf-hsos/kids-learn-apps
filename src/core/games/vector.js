@@ -7,7 +7,9 @@
 // out one turn. One lap; whoever needs the fewest moves (counted to the fraction
 // of the move that crosses the line) wins. Up to four drivers, each a person on
 // this device or a computer of three strengths. Tracks may be larger than the
-// screen: the view follows the car and can be dragged and zoomed.
+// screen: the view follows the car and can be dragged and zoomed. Optional oil
+// spots at random grid points: a car standing exactly on one cannot shorten its
+// vector in the next move, so it cannot brake.
 // ---------------------------------------------------------------------------
 
 // Tracks are rounded polygons: corner points [x, y, radius] in squares, driven in
@@ -25,6 +27,7 @@ const VR_TRACKS = [
 const VR_SEAT_LABEL = { human: 'Mensch', easy: 'Computer: Anfänger', normal: 'Computer: Mittel', hard: 'Computer: Profi', off: 'frei' };
 const VR_COLOR_NAMES = ['Blau', 'Pink', 'Grün', 'Gelb'];
 let vrSeats = ['human', 'easy', 'off', 'off'];
+let vrOil = true;   // random oil spots on or off
 // Best result per track (fewest moves). The server keeps the larger of two numbers when it merges
 // devices, so the best is stored negated under vectorbest_<track>.
 const vrBest = id => -(state.games['vectorbest_' + id] || 0);
@@ -120,22 +123,26 @@ function vrTrack(def) {
   };
   // Chevrons that show the driving direction, kept clear of the start line.
   const arrows = along(5, 2.5).filter(a => a.s < L - 2.5);
-  return (VR_CACHE[def.id] = { def, line, L, hw, box, on, onF, segOk, dprog, sAt, edges: [edge(1), edge(-1)], dir0, starts, along, arrows });
+  // oil: the grid points ("x,y") with an oil spot in the current race, set when a race starts.
+  return (VR_CACHE[def.id] = { def, line, L, hw, box, on, onF, segOk, dprog, sAt, edges: [edge(1), edge(-1)], dir0, starts, along, arrows, oil: new Set(), oilSpots: [] });
 }
 
 const vrOccupied = (cars, x, y, self) => cars.some(c => c !== self && c.x === x && c.y === y);
+// On an oil spot the next vector must not be shorter than the last one.
+const vrOily = (T, x, y) => !!(T.oil && T.oil.has(x + ',' + y));
+const vrTooSlow = (vx0, vy0, vx, vy) => Math.hypot(vx, vy) < Math.hypot(vx0, vy0) - 1e-9;
 // The nine choices around the predicted point (k as on a number pad, 5 = keep the vector).
 function vrOptions(T, cars, car) {
   return [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => {
     const ax = (k - 1) % 3 - 1, ay = 1 - Math.floor((k - 1) / 3), vx = car.vx + ax, vy = car.vy + ay;
-    const x = car.x + vx, y = car.y + vy, still = !vx && !vy;
-    return { k, x, y, vx, vy, blocked: still && !car.vx && !car.vy || vrOccupied(cars, x, y, car), crash: !T.segOk(car.x, car.y, x, y) };
+    const x = car.x + vx, y = car.y + vy, still = !vx && !vy, slick = vrOily(T, car.x, car.y) && vrTooSlow(car.vx, car.vy, vx, vy);
+    return { k, x, y, vx, vy, slick, blocked: still && !car.vx && !car.vy || slick || vrOccupied(cars, x, y, car), crash: !T.segOk(car.x, car.y, x, y) };
   });
 }
 function vrCanBrake(T, x, y, vx, vy) {
   for (let i = 0; i < 14; i++) {
     if (!vx && !vy) return true;
-    vx -= Math.sign(vx); vy -= Math.sign(vy);
+    if (!vrOily(T, x, y)) { vx -= Math.sign(vx); vy -= Math.sign(vy); }
     if (!T.segOk(x, y, x + vx, y + vy)) return false;
     x += vx; y += vy;
   }
@@ -152,6 +159,7 @@ function vrPlan(T, cars, car) {
       const vx = nd.vx + ax, vy = nd.vy + ay;
       if (!vx && !vy && !nd.vx && !nd.vy) continue;
       if (Math.max(Math.abs(vx), Math.abs(vy)) > sk.vmax) continue;
+      if (vrOily(T, nd.x, nd.y) && vrTooSlow(nd.vx, nd.vy, vx, vy)) continue;
       const x = nd.x + vx, y = nd.y + vy;
       if (!T.segOk(nd.x, nd.y, x, y) || (d === 0 && vrOccupied(cars, x, y, car))) continue;
       const p = nd.p + T.dprog(nd.x, nd.y, x, y), first = nd.first || { x, y };
@@ -213,6 +221,7 @@ function vectorGame(area, hud) {
       if (car.prog >= T.L && !car.done) { car.done = true; car.score = car.moves - 1 + (T.L - before) / (car.prog - before); }
       anim.dur = 260 + Math.hypot(vx, vy) * 40;
       Sound.tone(180 + Math.hypot(vx, vy) * 40, .16, 'sawtooth', .04, 0, 60);
+      if (vrOily(T, x, y)) Sound.tone(420, .35, 'sine', .07, .12, 90);
     } else {
       // Back on the track where the car left it, with no speed, and one turn out.
       const steps = Math.ceil(Math.hypot(vx, vy) * 6); let lx = car.x, ly = car.y;
@@ -253,12 +262,19 @@ function vectorGame(area, hud) {
       clearTimeout(pending); pending = setTimeout(() => { busy = false; nextTurn(); }, 1100);
       return;
     }
+    if (options(car).every(o => o.blocked)) {
+      busy = true; updatePad();
+      say(`<b style="color:${car.color}">${car.name}</b> ${car.name === 'Du' ? 'kannst' : 'kann'} gerade nirgends hin und setzt diesen Zug aus.`);
+      clearTimeout(pending); pending = setTimeout(() => { busy = false; nextTurn(); }, 1100);
+      return;
+    }
     if (car.human) {
       busy = false; updatePad();
       const who = cars.filter(c => c.human).length > 1 ? `<b style="color:${car.color}">${car.name}</b> ist dran` : 'Du bist dran';
       const wrong = car.prog < car.best - .5 ? '<b style="color:#D7263D">Falsche Richtung!</b> Die Pfeile auf der Strecke zeigen, wohin es geht. ' : '';
+      const oil = vrOily(T, car.x, car.y) ? `<b style="color:#B7791F">Ölfleck!</b> In diesem Zug ${who === 'Du bist dran' ? 'kannst du' : 'kann ' + car.name} nicht bremsen, der Vektor darf nicht kürzer werden. ` : '';
       const first = car.moves === 0 ? ' Gefahren wird in Pfeilrichtung eine Runde bis zur karierten Ziellinie.' : '';
-      say(`${wrong}${who}: Wähle einen der Punkte um das Ende des gestrichelten Vektors.${car.vx || car.vy ? '' : ' Ohne Tempo geht es genau ein Kästchen weit.'}${first}`);
+      say(`${wrong}${oil}${who}: Wähle einen der Punkte um das Ende des gestrichelten Vektors.${car.vx || car.vy ? '' : ' Ohne Tempo geht es genau ein Kästchen weit.'}${first}`);
       return;
     }
     busy = true; say(`<b style="color:${car.color}">${car.name}</b> überlegt …`);
@@ -315,11 +331,26 @@ function vectorGame(area, hud) {
     const grid = T.starts(field.length);
     cars = field.map((f, i) => ({ ...f, color: VR_COLORS[f.seat], x: grid[i].x, y: grid[i].y, vx: 0, vy: 0, prog: grid[i].s > T.L / 2 ? grid[i].s - T.L : grid[i].s, trail: [{ x: grid[i].x, y: grid[i].y }], moves: 0, crashes: 0, skip: false, done: false }));
     cars.forEach(c => { c.best = c.prog; });
+    placeOil();
     turn = 0; hideOverlay(area); fitCv();
     view.cx = view.tx = cars[0].x; view.cy = view.ty = cars[0].y;
     Sound.whistle(); startTurn();
   };
 
+  // Random oil spots on the track, away from the start and at least 6 squares apart.
+  const placeOil = () => {
+    const spots = [];
+    if (vrOil) {
+      const want = Math.max(3, Math.round(T.L / 26));
+      for (const [k, s] of shuffle([...T.sAt])) {
+        if (s < 8 || s > T.L - 6) continue;
+        const [x, y] = k.split(',').map(Number);
+        if (spots.every(p => Math.hypot(p.x - x, p.y - y) >= 6)) spots.push({ x, y, blobs: Array.from({ length: 5 }, (_, i) => ({ dx: i ? (Math.random() - .5) * .6 : 0, dy: i ? (Math.random() - .5) * .6 : 0, rx: i ? .2 + Math.random() * .16 : .42, ry: i ? .16 + Math.random() * .14 : .34, a: Math.random() * 3 })) });
+        if (spots.length >= want) break;
+      }
+    }
+    T.oilSpots = spots; T.oil = new Set(spots.map(p => p.x + ',' + p.y));
+  };
   const trackSvg = t => {
     const tr = vrTrack(t), b = tr.box, d = tr.line.map((p, i) => `${i ? 'L' : 'M'}${(p.x - b.x0).toFixed(1)} ${(p.y - b.y0).toFixed(1)}`).join('') + 'Z';
     const X = x => (x - b.x0).toFixed(1), Y = y => (y - b.y0).toFixed(1), p0 = tr.line[0], hw = tr.hw;
@@ -330,19 +361,23 @@ function vectorGame(area, hud) {
   const menu = () => {
     over = true; clearTimeout(pending);
     overlay(area, `<h2>Vektor-Rennen</h2>
-      <p>Dein Auto fährt auf Karopapier mit Vektoren. Der letzte Zug wird einmal verlängert, und du darfst den Punkt an dessen Ende oder einen der acht Punkte darum wählen. So wirst du pro Zug höchstens ein Kästchen schneller, langsamer oder lenkst um ein Kästchen. Gefahren wird eine Runde in Richtung der Pfeile, von der karierten Start-Ziel-Linie einmal herum bis wieder dorthin. Wer von der Strecke fliegt, fängt mit Tempo 1 neu an und setzt eine Runde aus.</p>
+      <p>Dein Auto fährt auf Karopapier mit Vektoren. Der letzte Zug wird einmal verlängert, und du darfst den Punkt an dessen Ende oder einen der acht Punkte darum wählen. So wirst du pro Zug höchstens ein Kästchen schneller, langsamer oder lenkst um ein Kästchen. Gefahren wird eine Runde in Richtung der Pfeile, von der karierten Start-Ziel-Linie einmal herum bis wieder dorthin. Wer von der Strecke fliegt, fängt mit Tempo 1 neu an und setzt eine Runde aus. Wer genau auf einem Ölfleck landet, kann im nächsten Zug nicht bremsen, weil der Vektor dann nicht kürzer werden darf.</p>
       <p class="vr-lbl">Strecke</p><div class="vr-tracks">${VR_TRACKS.map((t, i) => `<button class="vr-track${i === trackIdx ? ' on' : ''}" data-i="${i}">${trackSvg(t)}<b>${t.name}</b><span>${t.level}${vrBest(t.id) ? ` · Bestleistung ${vrBest(t.id)} Züge` : ''}</span></button>`).join('')}</div>
       <p class="vr-lbl">Fahrer</p><div class="vr-seats">${vrSeats.map((k, i) => `<button class="vr-seat" data-s="${i}"><i style="background:${VR_COLORS[i]}"></i><span></span></button>`).join('')}</div>
       <p class="vr-hint">Tippe auf einen Platz, um zwischen Mensch, Computer (Anfänger, Mittel, Profi) und frei zu wechseln. Alle Menschen spielen abwechselnd an diesem Gerät.</p>
+      <p class="vr-lbl">Extras</p><button class="vr-seat vr-oil" id="vrOil"><i></i><span></span></button>
       <button class="btn go" id="vrGo" style="margin-top:10px">Start!</button>`);
+    const oilUi = () => { $('#vrOil span').textContent = vrOil ? 'Ölflecken: an' : 'Ölflecken: aus'; $('#vrOil').classList.toggle('off', !vrOil); };
+    $('#vrOil').onclick = () => { vrOil = !vrOil; Sound.click(); oilUi(); };
+    oilUi();
     // The first seat is never empty, and at least one person has to drive.
     const kinds = ['human', 'easy', 'normal', 'hard', 'off'];
     const seatsUi = () => {
-      $$('.vr-seat').forEach(b => { const k = vrSeats[+b.dataset.s]; $('span', b).textContent = VR_SEAT_LABEL[k]; b.classList.toggle('off', k === 'off'); });
+      $$('.vr-seat[data-s]').forEach(b => { const k = vrSeats[+b.dataset.s]; $('span', b).textContent = VR_SEAT_LABEL[k]; b.classList.toggle('off', k === 'off'); });
       const ok = vrSeats.includes('human');
       $('#vrGo').disabled = !ok; $('#vrGo').textContent = ok ? 'Start!' : 'Mindestens ein Mensch muss mitfahren';
     };
-    $$('.vr-seat').forEach(b => b.onclick = () => {
+    $$('.vr-seat[data-s]').forEach(b => b.onclick = () => {
       const i = +b.dataset.s, list = i === 0 ? kinds.slice(0, 4) : kinds;
       vrSeats[i] = list[(list.indexOf(vrSeats[i]) + 1) % list.length]; Sound.click(); seatsUi();
     });
@@ -386,6 +421,17 @@ function vectorGame(area, hud) {
       const [x, y] = toPx(bx, by); ctx.fillStyle = (i + r) % 2 ? '#222' : '#FBFAF4';
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(T.dir0.y, T.dir0.x)); ctx.fillRect(0, 0, sq * cell + .5, sq * cell + .5); ctx.restore();
     }
+    // Oil spots: dark puddles with a faint sheen, centred on their grid point.
+    T.oilSpots.forEach(o => {
+      ctx.fillStyle = 'rgba(28, 24, 20, .82)';
+      o.blobs.forEach(b => { const [x, y] = toPx(o.x + b.dx, o.y + b.dy); ctx.beginPath(); ctx.ellipse(x, y, b.rx * cell, b.ry * cell, b.a, 0, 7); ctx.fill(); });
+      const [x, y] = toPx(o.x, o.y);
+      // A rainbow sheen, as oil shows on a wet road.
+      ['rgba(255, 90, 160, .45)', 'rgba(255, 210, 80, .45)', 'rgba(90, 200, 255, .5)'].forEach((col, i) => {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.2, cell * .045);
+        ctx.beginPath(); ctx.ellipse(x - cell * .05, y - cell * .04, cell * (.26 - i * .06), cell * (.17 - i * .04), -.4, 3.5, 5.6); ctx.stroke();
+      });
+    });
     // Driving direction: pencil chevrons along the middle of the track.
     ctx.strokeStyle = 'rgba(58, 63, 74, .3)'; ctx.lineWidth = Math.max(2, cell * .13); ctx.lineJoin = 'round';
     T.arrows.forEach(a => {
