@@ -5937,7 +5937,19 @@ function vrTrack(def) {
     const nf = Math.min(n, 3);
     return [...even(front, nf), ...even(second, n - nf)];
   };
-  return (VR_CACHE[def.id] = { def, line, L, hw, box, on, onF, segOk, dprog, sAt, edges: [edge(1), edge(-1)], dir0, starts });
+  // Points along the centre line every `step` units (from `first` on) with the driving direction there.
+  const along = (step, first) => {
+    const out = []; let acc = 0, next = first;
+    for (let i = 0; i < m; i++) {
+      const a = line[i], b = line[(i + 1) % m], len = Math.hypot(b.x - a.x, b.y - a.y);
+      while (len && next <= acc + len) { const t = (next - acc) / len; out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, dx: (b.x - a.x) / len, dy: (b.y - a.y) / len, s: next }); next += step; }
+      acc += len;
+    }
+    return out;
+  };
+  // Chevrons that show the driving direction, kept clear of the start line.
+  const arrows = along(5, 2.5).filter(a => a.s < L - 2.5);
+  return (VR_CACHE[def.id] = { def, line, L, hw, box, on, onF, segOk, dprog, sAt, edges: [edge(1), edge(-1)], dir0, starts, along, arrows });
 }
 
 const vrOccupied = (cars, x, y, self) => cars.some(c => c !== self && c.x === x && c.y === y);
@@ -5981,7 +5993,9 @@ function vrPlan(T, cars, car) {
   }
   if (!best) for (const nd of layer.filter(nd => nd.first)) { const sc = nd.p - (vrCanBrake(T, nd.x, nd.y, nd.vx, nd.vy) ? 0 : 500); if (sc > bestScore) { bestScore = sc; best = nd.first; } }
   const safe = opts.filter(o => !o.crash && vrCanBrake(T, o.x, o.y, o.vx, o.vy) && Math.max(Math.abs(o.vx), Math.abs(o.vy)) <= sk.vmax);
-  if (safe.length && Math.random() < sk.rand) best = pick(safe);
+  // Random moves only go forward, so a computer car never shows the wrong way.
+  const ahead = safe.filter(o => T.dprog(car.x, car.y, o.x, o.y) > 0);
+  if (ahead.length && Math.random() < sk.rand) best = pick(ahead);
   if (!best) { const b = opts.sort((a, c) => Math.hypot(a.vx, a.vy) - Math.hypot(c.vx, c.vy))[0]; best = b || { x: car.x, y: car.y }; }
   return best;
 }
@@ -6018,7 +6032,7 @@ function vectorGame(area, hud) {
     const vx = x - car.x, vy = y - car.y, ok = T.segOk(car.x, car.y, x, y);
     anim.car = car; anim.fx = car.x; anim.fy = car.y; anim.t0 = performance.now();
     if (ok) {
-      const before = car.prog; car.prog += T.dprog(car.x, car.y, x, y);
+      const before = car.prog; car.prog += T.dprog(car.x, car.y, x, y); car.best = Math.max(car.best, car.prog);
       car.x = x; car.y = y; car.vx = vx; car.vy = vy; car.trail.push({ x, y });
       if (car.prog >= T.L && !car.done) { car.done = true; car.score = car.moves - 1 + (T.L - before) / (car.prog - before); }
       anim.dur = 260 + Math.hypot(vx, vy) * 40;
@@ -6066,7 +6080,9 @@ function vectorGame(area, hud) {
     if (car.human) {
       busy = false; updatePad();
       const who = cars.filter(c => c.human).length > 1 ? `<b style="color:${car.color}">${car.name}</b> ist dran` : 'Du bist dran';
-      say(`${who}: Wähle einen der Punkte um das Ende des gestrichelten Vektors.${car.vx || car.vy ? '' : ' Ohne Tempo geht es genau ein Kästchen weit.'}`);
+      const wrong = car.prog < car.best - .5 ? '<b style="color:#D7263D">Falsche Richtung!</b> Die Pfeile auf der Strecke zeigen, wohin es geht. ' : '';
+      const first = car.moves === 0 ? ' Gefahren wird in Pfeilrichtung eine Runde bis zur karierten Ziellinie.' : '';
+      say(`${wrong}${who}: Wähle einen der Punkte um das Ende des gestrichelten Vektors.${car.vx || car.vy ? '' : ' Ohne Tempo geht es genau ein Kästchen weit.'}${first}`);
       return;
     }
     busy = true; say(`<b style="color:${car.color}">${car.name}</b> überlegt …`);
@@ -6118,6 +6134,7 @@ function vectorGame(area, hud) {
       : [{ name: 'Du', human: true }, { name: md === 'hard' ? 'Profi' : 'Anfänger', skill: md }];
     const grid = T.starts(field.length);
     cars = field.map((f, i) => ({ ...f, color: VR_COLORS[i], x: grid[i].x, y: grid[i].y, vx: 0, vy: 0, prog: grid[i].s > T.L / 2 ? grid[i].s - T.L : grid[i].s, trail: [{ x: grid[i].x, y: grid[i].y }], moves: 0, crashes: 0, skip: false, done: false }));
+    cars.forEach(c => { c.best = c.prog; });
     turn = 0; hideOverlay(area); fitCv();
     view.cx = view.tx = cars[0].x; view.cy = view.ty = cars[0].y;
     Sound.whistle(); startTurn();
@@ -6125,12 +6142,15 @@ function vectorGame(area, hud) {
 
   const trackSvg = t => {
     const tr = vrTrack(t), b = tr.box, d = tr.line.map((p, i) => `${i ? 'L' : 'M'}${(p.x - b.x0).toFixed(1)} ${(p.y - b.y0).toFixed(1)}`).join('') + 'Z';
-    return `<svg viewBox="0 0 ${b.x1 - b.x0} ${b.y1 - b.y0}"><path d="${d}" fill="none" stroke="#FFF7E0" stroke-width="${t.w}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2A5C9A" stroke-width=".6" stroke-dasharray="1.5 1.5"/></svg>`;
+    const X = x => (x - b.x0).toFixed(1), Y = y => (y - b.y0).toFixed(1), p0 = tr.line[0], hw = tr.hw;
+    const tri = a => { const k = 2.2; return `<path d="M${X(a.x + a.dx * k)} ${Y(a.y + a.dy * k)}L${X(a.x - a.dx * k - a.dy * k)} ${Y(a.y - a.dy * k + a.dx * k)}L${X(a.x - a.dx * k + a.dy * k)} ${Y(a.y - a.dy * k - a.dx * k)}Z" fill="#2A5C9A"/>`; };
+    return `<svg viewBox="0 0 ${b.x1 - b.x0} ${b.y1 - b.y0}"><path d="${d}" fill="none" stroke="#FFF7E0" stroke-width="${t.w}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2A5C9A" stroke-width=".6" stroke-dasharray="1.5 1.5"/>
+      <path d="M${X(p0.x + tr.dir0.y * hw)} ${Y(p0.y - tr.dir0.x * hw)}L${X(p0.x - tr.dir0.y * hw)} ${Y(p0.y + tr.dir0.x * hw)}" stroke="#222" stroke-width="1.2" stroke-dasharray=".8 .8"/>${tr.along(tr.L / 4, 4).map(tri).join('')}</svg>`;
   };
   const menu = () => {
     over = true; clearTimeout(pending);
     overlay(area, `<h2>Vektor-Rennen</h2>
-      <p>Dein Auto fährt auf Karopapier mit Vektoren. Der letzte Zug wird einmal verlängert, und du darfst den Punkt an dessen Ende oder einen der acht Punkte darum wählen. So wirst du pro Zug höchstens ein Kästchen schneller, langsamer oder lenkst um ein Kästchen. Wer von der Strecke fliegt, fängt mit Tempo 1 neu an und setzt eine Runde aus.</p>
+      <p>Dein Auto fährt auf Karopapier mit Vektoren. Der letzte Zug wird einmal verlängert, und du darfst den Punkt an dessen Ende oder einen der acht Punkte darum wählen. So wirst du pro Zug höchstens ein Kästchen schneller, langsamer oder lenkst um ein Kästchen. Gefahren wird eine Runde in Richtung der Pfeile, von der karierten Start-Ziel-Linie einmal herum bis wieder dorthin. Wer von der Strecke fliegt, fängt mit Tempo 1 neu an und setzt eine Runde aus.</p>
       <p class="vr-lbl">Strecke</p><div class="vr-tracks">${VR_TRACKS.map((t, i) => `<button class="vr-track${i === trackIdx ? ' on' : ''}" data-i="${i}">${trackSvg(t)}<b>${t.name}</b><span>${t.level}${state.games['vector_' + t.id] ? ` · Bestleistung ${state.games['vector_' + t.id]} Züge` : ''}</span></button>`).join('')}</div>
       <p class="vr-lbl">Gegner</p><div class="vr-modes">${[['easy', 'Computer: Anfänger'], ['hard', 'Computer: Profi'], ['three', 'Drei Computer'], ['duo', 'Zu zweit']].map(([m, l]) => `<button class="btn${m === mode ? ' on' : ''}" data-m="${m}">${l}</button>`).join('')}</div>
       <button class="btn go" id="vrGo" style="margin-top:14px">Start!</button>`);
@@ -6173,6 +6193,12 @@ function vectorGame(area, hud) {
       const [x, y] = toPx(bx, by); ctx.fillStyle = (i + r) % 2 ? '#222' : '#FBFAF4';
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(T.dir0.y, T.dir0.x)); ctx.fillRect(0, 0, sq * cell + .5, sq * cell + .5); ctx.restore();
     }
+    // Driving direction: pencil chevrons along the middle of the track.
+    ctx.strokeStyle = 'rgba(58, 63, 74, .3)'; ctx.lineWidth = Math.max(2, cell * .13); ctx.lineJoin = 'round';
+    T.arrows.forEach(a => {
+      const k = .55, [tx, ty] = toPx(a.x + a.dx * k, a.y + a.dy * k), [lx, ly] = toPx(a.x - a.dx * k - a.dy * k * 1.2, a.y - a.dy * k + a.dx * k * 1.2), [rx, ry] = toPx(a.x - a.dx * k + a.dy * k * 1.2, a.y - a.dy * k - a.dx * k * 1.2);
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(tx, ty); ctx.lineTo(rx, ry); ctx.stroke();
+    });
     // Trails: the moves so far, as in pencil on paper.
     cars.forEach(c => {
       ctx.strokeStyle = c.color; ctx.globalAlpha = .75; ctx.lineWidth = Math.max(1.5, cell * .07);
