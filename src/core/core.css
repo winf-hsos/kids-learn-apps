@@ -663,3 +663,32 @@ button.tile:hover { border-color: var(--accent); }
 .fm-fact b { color: #FFC21A; display: block; font-size: 15px; }
 @keyframes fmIn { from { transform: translateY(12px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fm-in { transition: none; } .fm-fact.on { animation: none; } }
+
+/* Vector racing (games/vector.js) */
+.vr { position: absolute; inset: 0; display: flex; flex-direction: column; background: #FBFAF4; }
+.vr-view { flex: 1; min-height: 0; position: relative; }
+.vr-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+.vr-fit { position: absolute; top: 8px; right: 8px; padding: 6px 10px; border-radius: 10px; border: 2px solid #3A3F4A; background: rgba(251, 250, 244, .92); color: #3A3F4A; font: 700 13px/1 var(--f-body, system-ui); cursor: pointer; }
+.vr-panel { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: #0B1020; color: #DCE5F7; }
+.vr-status { flex: 1; font-size: 14px; line-height: 1.35; min-height: 3.6em; }
+.vr-pad { flex: none; display: grid; grid-template-columns: repeat(3, 44px); grid-auto-rows: 44px; gap: 5px; }
+.vr-pad button { border-radius: 10px; border: 2px solid var(--car, #fff); background: #18213A; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; padding: 0; }
+.vr-pad button.crash { border-color: #D7263D; color: #FF8A95; background: #3A1520; }
+.vr-pad button:disabled { opacity: .3; cursor: default; }
+.vr-pad button:not(:disabled):active { transform: translateY(2px); }
+.vr-lbl { margin: 14px 0 6px; font-weight: 700; color: #FFC21A !important; }
+.vr-tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vr-track { display: grid; gap: 2px; justify-items: center; padding: 8px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .06); color: #fff; cursor: pointer; }
+.vr-track svg { width: 100%; height: 64px; }
+.vr-track b { font-size: 15px; }
+.vr-track span { font-size: 12px; color: #C8D3EE; }
+.vr-track.on, .vr-modes .btn.on { border-color: #FFC21A; box-shadow: 0 0 0 3px rgba(255, 194, 26, .35); }
+.vr-modes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.vr-modes .btn { font-size: 14px; padding: 8px 12px; }
+.vr-rank { counter-reset: rank; list-style: none; padding: 0; margin: 10px auto; max-width: 340px; text-align: left; display: grid; gap: 6px; }
+.vr-rank li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, .08); counter-increment: rank; }
+.vr-rank li::before { content: counter(rank) "."; font-weight: 700; color: #FFC21A; width: 1.4em; }
+.vr-rank i { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.vr-rank span { margin-left: auto; font-size: 13px; color: #C8D3EE; }
+@media (max-width: 420px) { .vr-pad { grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; } .vr-status { font-size: 13px; } }
+.vr ~ .overlay { background: rgba(8, 12, 26, .95); }

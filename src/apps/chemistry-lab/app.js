@@ -16,7 +16,7 @@ const APP = {
   // The learner loves football, so the praise and the reward games lean that way.
   praise: ['Richtig!', 'Volltreffer!', 'Stark!', 'Tor!', 'Genau so!', 'Top!', 'Wie ein Profi!', 'Traumpass!', 'Sauber!'],
   trivia: FOOTBALL,
-  games: [{ id: 'runner', stars: 5 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'penalty', stars: 12 }, { id: 'kickups', stars: 20 }, { id: 'proquiz', stars: 30 }],
+  games: [{ id: 'runner', stars: 5 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'penalty', stars: 12 }, { id: 'vector', stars: 14 }, { id: 'kickups', stars: 20 }, { id: 'proquiz', stars: 30 }],
   ranks: [
     { xp: 0, name: 'Laborneuling' },
     { xp: 150, name: 'Reagenzglas-Rookie' },

@@ -57,7 +57,7 @@ const APP = {
   // The mock test mixes questions from every station with two guiding questions to explain (from the probe world).
   exam: { mix: { furt: 2, gruendung: 2, stadtteile: 3, stadtleben: 1, reformation: 2, krieg: 2, frieden: 2, steckenpferd: 2, probe: 0 }, writes: 2, art: 'scroll' },
   intro: { title: 'Ritt zur Friedensstadt', tip: 'Reite Station für Station durch die Geschichte Osnabrücks. Wenn du nicht weiterweißt, hilft dir der Tipp mit einem Satz aus deinen Lesetexten.' },
-  games: [{ id: 'kickups', stars: 6 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'penalty', stars: 15 }],
+  games: [{ id: 'kickups', stars: 6 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'vector', stars: 14 }, { id: 'penalty', stars: 15 }],
   // The penalty game asks the app's own multiple-choice questions, so even the reward repeats the lessons.
   trivia: RITT.fragen.filter(q => q.typ === 'mc' && !q.b).map(q => ({ q: q.f, o: q.o, a: 0, f: q.e || '' })),
   praise: ['Richtig!', 'Super geritten!', 'Klasse!', 'Genau so!', 'Stark!', 'Volltreffer!', 'Prima!', 'Hü hott, richtig!'],

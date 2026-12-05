@@ -40,7 +40,7 @@ const APP = {
   // The learner loves football, so the reward games and trivia come from the football pack.
   praise: ['Great!', 'Well done!', 'Brilliant!', 'Elementary!', 'Case closed!', 'Spot on!', 'Volltreffer!', 'Top!'],
   trivia: FOOTBALL,
-  games: [{ id: 'penalty', stars: 6 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'proquiz', stars: 15 }, { id: 'kickups', stars: 25 }],
+  games: [{ id: 'penalty', stars: 6 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'vector', stars: 14 }, { id: 'proquiz', stars: 15 }, { id: 'kickups', stars: 25 }],
   // The ranks of the old app with the same XP steps, so the learner keeps the rank.
   ranks: [
     { xp: 0, name: 'New Kid' },
