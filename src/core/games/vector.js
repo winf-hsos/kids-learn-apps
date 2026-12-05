@@ -25,6 +25,9 @@ const VR_TRACKS = [
 const VR_SEAT_LABEL = { human: 'Mensch', easy: 'Computer: Anfänger', normal: 'Computer: Mittel', hard: 'Computer: Profi', off: 'frei' };
 const VR_COLOR_NAMES = ['Blau', 'Pink', 'Grün', 'Gelb'];
 let vrSeats = ['human', 'easy', 'off', 'off'];
+// Best result per track (fewest moves). The server keeps the larger of two numbers when it merges
+// devices, so the best is stored negated under vectorbest_<track>.
+const vrBest = id => -(state.games['vectorbest_' + id] || 0);
 // Computer drivers: look-ahead in moves, top speed per axis and the share of random (but safe) moves.
 const VR_SKILL = { easy: { H: 3, vmax: 3, rand: .3 }, normal: { H: 5, vmax: 5, rand: .08 }, hard: { H: 7, vmax: 9, rand: 0 } };
 // The first car is blue, so red stays the colour for moves that leave the track.
@@ -287,8 +290,8 @@ function vectorGame(area, hud) {
     let note = '';
     const fin = humans.filter(c => c.done);
     if (fin.length) {
-      const key = 'vector_' + T.def.id, prev = state.games[key], bestNow = Math.min(...fin.map(c => c.moves));
-      if (!prev || bestNow < prev) { state.games[key] = bestNow; note = `Neue Bestleistung auf dieser Strecke: ${bestNow} Züge!`; } else note = `Bestleistung hier: ${prev} Züge.`;
+      const prev = vrBest(T.def.id), bestNow = Math.min(...fin.map(c => c.moves));
+      if (!prev || bestNow < prev) { state.games['vectorbest_' + T.def.id] = -bestNow; note = `Neue Bestleistung auf dieser Strecke: ${bestNow} Züge!`; } else note = `Bestleistung hier: ${prev} Züge.`;
     }
     if (won) { state.games.vector = (state.games.vector || 0) + 1; if (comps.some(c => c.skill === 'hard')) award('vectorwin'); Confetti.burst(140); Sound.fanfare(); }
     save();
@@ -328,7 +331,7 @@ function vectorGame(area, hud) {
     over = true; clearTimeout(pending);
     overlay(area, `<h2>Vektor-Rennen</h2>
       <p>Dein Auto fährt auf Karopapier mit Vektoren. Der letzte Zug wird einmal verlängert, und du darfst den Punkt an dessen Ende oder einen der acht Punkte darum wählen. So wirst du pro Zug höchstens ein Kästchen schneller, langsamer oder lenkst um ein Kästchen. Gefahren wird eine Runde in Richtung der Pfeile, von der karierten Start-Ziel-Linie einmal herum bis wieder dorthin. Wer von der Strecke fliegt, fängt mit Tempo 1 neu an und setzt eine Runde aus.</p>
-      <p class="vr-lbl">Strecke</p><div class="vr-tracks">${VR_TRACKS.map((t, i) => `<button class="vr-track${i === trackIdx ? ' on' : ''}" data-i="${i}">${trackSvg(t)}<b>${t.name}</b><span>${t.level}${state.games['vector_' + t.id] ? ` · Bestleistung ${state.games['vector_' + t.id]} Züge` : ''}</span></button>`).join('')}</div>
+      <p class="vr-lbl">Strecke</p><div class="vr-tracks">${VR_TRACKS.map((t, i) => `<button class="vr-track${i === trackIdx ? ' on' : ''}" data-i="${i}">${trackSvg(t)}<b>${t.name}</b><span>${t.level}${vrBest(t.id) ? ` · Bestleistung ${vrBest(t.id)} Züge` : ''}</span></button>`).join('')}</div>
       <p class="vr-lbl">Fahrer</p><div class="vr-seats">${vrSeats.map((k, i) => `<button class="vr-seat" data-s="${i}"><i style="background:${VR_COLORS[i]}"></i><span></span></button>`).join('')}</div>
       <p class="vr-hint">Tippe auf einen Platz, um zwischen Mensch, Computer (Anfänger, Mittel, Profi) und frei zu wechseln. Alle Menschen spielen abwechselnd an diesem Gerät.</p>
       <button class="btn go" id="vrGo" style="margin-top:10px">Start!</button>`);

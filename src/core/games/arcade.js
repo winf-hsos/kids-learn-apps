@@ -50,8 +50,8 @@ const GAME_DEFS = {
     play: (area, hud) => jetGame(area, hud),
   },
   memory: {
-    name: 'Flieger-Memory', desc: 'Finde die Flugzeugpaare gegen die Uhr, vom ersten Motorflugzeug bis zum Tarnkappenjäger. Drei Runden mit 6, 8 und 10 Paaren.',
-    record: v => `Rekord: ${v} Punkte`, badge: { id: 'memoryall', name: 'Staffelkapitän', desc: 'Alle drei Runden im Flieger-Memory geschafft' },
+    name: 'Flieger-Memory', desc: 'Finde die Flugzeugpaare gegen die Uhr, vom ersten Heißluftballon bis zum Hubschrauber auf dem Mars. 24 Fluggeräte und sechs Level von 6 bis 18 Paaren.',
+    record: v => `Rekord: ${v} Punkte`, badge: { id: 'memoryall', name: 'Staffelkapitän', desc: 'Alle sechs Level im Flieger-Memory geschafft' },
     play: (area, hud) => memoryGame(area, hud),
   },
   vector: {
