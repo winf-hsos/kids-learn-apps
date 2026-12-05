@@ -19,7 +19,7 @@ const APP = {
   // The learner loves football, so the reward games and trivia come from the football pack.
   praise: ['Great!', 'Well done!', 'Brilliant!', 'Spot on!', 'Tor!', 'Volltreffer!', 'Perfect!', 'Top!'],
   trivia: FOOTBALL,
-  games: [{ id: 'penalty', stars: 5 }, { id: 'proquiz', stars: 10 }, { id: 'jet', stars: 10 }, { id: 'kickups', stars: 18 }],
+  games: [{ id: 'penalty', stars: 5 }, { id: 'proquiz', stars: 10 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'kickups', stars: 18 }],
   ranks: [
     { xp: 0, name: 'Newbie' },
     { xp: 150, name: 'Word Rookie' },

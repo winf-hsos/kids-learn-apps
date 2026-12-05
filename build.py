@@ -7,6 +7,7 @@ optional styles.css, icon.svg and img/ folder. The build writes
   apps/<id>/index.html   the app: shared core + trivia packs + app files
   apps/<id>/img/         the app's images, copied as they are
   apps/<id>/audio/       recorded learn cards from tools/tts.py, copied as they are
+  apps/_games/           pictures of the reward games, shared by all apps (from src/core/games/media/)
   index.html             the start page: sign-in and the child's apps
   eltern/index.html      the parents' dashboard
   apps.json              the app catalog for the server (server/kla)
@@ -31,7 +32,7 @@ CORE_BEFORE = ["util.js", "icons.js", "fx.js", "cloud.js"]
 CORE_AFTER = [
     "games/arcade.js", "engine.js", "ui.js", "levels.js", "items.js", "exam.js", "trainer.js", "checklist.js", "pages.js", "parents.js",
     "games/runner.js", "games/legion.js", "games/penalty.js", "games/kickups.js", "games/quiz.js",
-    "games/keeper.js", "games/slalom.js", "games/blitz.js", "games/scorer.js", "games/jet.js", "boot.js",
+    "games/keeper.js", "games/slalom.js", "games/blitz.js", "games/scorer.js", "games/jet.js", "games/memory.js", "boot.js",
 ]
 # Apps are grouped by school on the start page; kids' names never appear on the public site.
 SCHOOLS = ["Gymnasium", "Grundschule", "Kita"]
@@ -154,10 +155,19 @@ def build_dashboard(apps: list[dict]) -> None:
     print(f"wrote {out.relative_to(ROOT)} ({len(html) // 1024} KB)")
 
 
+def build_game_media() -> None:
+    """Pictures of the reward games, shared by all apps: a page in apps/<id>/ loads them from ../_games/."""
+    out = ROOT / "apps" / "_games"
+    shutil.rmtree(out, ignore_errors=True)
+    if (CORE / "games" / "media").is_dir():
+        shutil.copytree(CORE / "games" / "media", out)
+
+
 def main() -> None:
     apps = load_apps()
     for app in apps:
         build_app(app)
+    build_game_media()
     build_hub(apps)
     build_dashboard(apps)
 

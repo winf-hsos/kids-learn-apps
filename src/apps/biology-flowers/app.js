@@ -18,7 +18,7 @@ const APP = {
   praise: ['Richtig!', 'Volltreffer!', 'Stark!', 'Tor!', 'Genau so!', 'Top!', 'Traumpass!', 'Sauber!', 'Wie ein Profi!'],
   trivia: FOOTBALL,
   games: [
-    { id: 'scorer', stars: 3 }, { id: 'runner', stars: 5 }, { id: 'jet', stars: 10 }, { id: 'penalty', stars: 12 }, { id: 'proquiz', stars: 16 }, { id: 'kickups', stars: 20 },
+    { id: 'scorer', stars: 3 }, { id: 'runner', stars: 5 }, { id: 'jet', stars: 10 }, { id: 'memory', stars: 10 }, { id: 'penalty', stars: 12 }, { id: 'proquiz', stars: 16 }, { id: 'kickups', stars: 20 },
     { id: 'keeper', stars: 26 }, { id: 'slalom', stars: 32 }, { id: 'blitz', stars: 40 },
   ],
   ranks: [

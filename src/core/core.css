@@ -643,3 +643,23 @@ button.tile:hover { border-color: var(--accent); }
 .exam-parts b { display: block; font-family: var(--f-display); font-size: 18px; }
 .exam-parts span { display: inline-block; margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--pen, var(--accent)); }
 .exam-parts p { margin: 6px 0 0; font-size: 15px; color: var(--ink-soft); }
+
+/* Plane memory (games/memory.js) */
+.fm { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; color: #fff; background: radial-gradient(ellipse at top, #2A5C9A, #0B1020 75%); }
+.fm .timer { background: rgba(255, 255, 255, .15); margin: 0 auto; width: 100%; max-width: 560px; flex: none; }
+.fm .timer i { background: #FFC21A; }
+.fm-grid { flex: 1; min-height: 0; display: grid; gap: 8px; justify-content: center; align-content: center; }
+.fm-card { perspective: 700px; border: 0; padding: 0; background: none; cursor: pointer; }
+.fm-in { display: block; position: relative; width: 100%; height: 100%; transition: transform .38s; transform-style: preserve-3d; }
+.fm-card.up .fm-in { transform: rotateY(180deg); }
+.fm-back, .fm-front { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; overflow: hidden; border: 3px solid #E8EEF8; background: #13244A; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+.fm-front { transform: rotateY(180deg); }
+.fm-back img, .fm-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fm-front b { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 4px; font-size: clamp(9px, 2.4vw, 13px); line-height: 1.15; text-align: center; background: rgba(8, 12, 26, .72); }
+.fm-card.done .fm-front { border-color: #FFC21A; box-shadow: 0 0 0 3px rgba(255, 194, 26, .45), 0 4px 0 rgba(0, 0, 0, .35); }
+.fm-card:not(.up):hover .fm-back { border-color: #FFC21A; }
+.fm-fact { flex: none; height: 84px; width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 12px; border-radius: 14px; background: rgba(11, 16, 32, .94); border: 2px solid #FFC21A; font-size: 14px; line-height: 1.3; color: #DCE5F7; overflow: hidden; visibility: hidden; }
+.fm-fact.on { visibility: visible; animation: fmIn .25s ease-out; }
+.fm-fact b { color: #FFC21A; display: block; font-size: 15px; }
+@keyframes fmIn { from { transform: translateY(12px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fm-in { transition: none; } .fm-fact.on { animation: none; } }

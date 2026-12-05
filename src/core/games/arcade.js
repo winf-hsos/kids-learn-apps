@@ -48,6 +48,11 @@ const GAME_DEFS = {
     record: v => `Rekord: ${v} Punkte`, badge: { id: 'jetace', name: 'Fliegerass', desc: '5 Drohnen in einem Flug abgeschossen' },
     play: (area, hud) => jetGame(area, hud),
   },
+  memory: {
+    name: 'Flieger-Memory', desc: 'Finde die Flugzeugpaare gegen die Uhr, vom ersten Motorflugzeug bis zum Tarnkappenjäger. Drei Runden mit 6, 8 und 10 Paaren.',
+    record: v => `Rekord: ${v} Punkte`, badge: { id: 'memoryall', name: 'Staffelkapitän', desc: 'Alle drei Runden im Flieger-Memory geschafft' },
+    play: (area, hud) => memoryGame(area, hud),
+  },
   // Free to play, because every shot is a question from the app's own levels.
   scorer: {
     name: 'Wissens-Torjäger', desc: 'Schieß in das Tor mit der richtigen Antwort. 10 Schüsse, ganz ohne Ticket.', free: true,
@@ -96,6 +101,7 @@ function gameThumb(id) {
     blitz: svg(`<rect width="200" height="100" fill="#123B6B"/><path d="M112 6 L82 54 H100 L88 94 L124 40 H104 Z" fill="#FFC21A"/>
       <g transform="rotate(-10 52 50)"><rect x="24" y="26" width="56" height="48" rx="8" fill="#fff"/><path d="M36 52 l8 8 l16 -18" stroke="#22C55E" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
       <g transform="rotate(10 150 50)"><rect x="122" y="26" width="56" height="48" rx="8" fill="#fff"/><path d="M138 38 l24 24 M162 38 l-24 24" stroke="#D7263D" stroke-width="6" stroke-linecap="round"/></g>`, '0 0 200 100'),
+    memory: `<img src="${PLANE_MEDIA}thumb.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`,
     scorer: svg(`<rect width="200" height="100" fill="#0F6B3E"/>${[14, 76, 138].map((x, i) => `<rect x="${x}" y="18" width="48" height="30" fill="${i === 1 ? 'rgba(255,194,26,.3)' : 'none'}" stroke="#fff" stroke-width="3"/><rect x="${x + 6}" y="6" width="36" height="9" rx="3" fill="${i === 1 ? '#FFC21A' : '#fff'}" opacity=".9"/>`).join('')}
       <circle cx="100" cy="34" r="6" fill="#fff" stroke="#111"/><path d="M100 88 Q98 62 100 42" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 4" fill="none" opacity=".6"/><circle cx="100" cy="88" r="7" fill="#fff" stroke="#111"/>`, '0 0 200 100'),
   };
