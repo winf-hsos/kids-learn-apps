@@ -2446,7 +2446,8 @@ function pruneMistakes() {
 }
 function quizItems(t, l) {
   const lv = WORLDS[t].levels[l], id = WORLDS[t].id, qt = QUIZ_TYPES[lv.type];
-  return shuffle(qt.keys(lv)).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);
+  // ordered: true keeps the items in their order, e.g. a reading text that opens with its first task.
+  return (lv.ordered ? qt.keys(lv) : shuffle(qt.keys(lv))).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);
 }
 function allRefs() {
   const refs = [];
@@ -3417,23 +3418,31 @@ function boardStep(it, title, top) {
 //   writeItems: () => [writeItem, ...]   the write tasks (a write item may set pts, default 3)
 //   parts: [{ title, intro }, { title, intro }]   part 1 holds the write tasks, part 2 the quiz items
 // The write tasks then come first, as when a class test opens with a translation.
+// With writesLast: true the order turns round (part 1 the quiz items, part 2 the write tasks),
+// as when a class test ends with a text to write.
 
 function examRefs(cfg) {
   const refs0 = allRefs().map(r => ({ ...r, l: +r.ref.split('|')[1] }));
-  const take = (ti, f, n) => shuffle(refs0.filter(r => r.t === ti && f(r))).slice(0, n).map(r => r.ref);
+  // Items of an ordered level (a reading text with its tasks) keep their order in the exam too.
+  const keyOf = r => +r.ref.split('|')[2] || 0;
+  const take = (ti, f, n) => shuffle(refs0.filter(r => r.t === ti && f(r))).slice(0, n)
+    .sort((a, b) => a.l === b.l && WORLDS[ti].levels[a.l].ordered ? keyOf(a) - keyOf(b) : 0).map(r => r.ref);
   if (cfg.seq) return cfg.seq.flatMap(s => take(WORLDS.findIndex(t => t.id === s.world), r => (!s.levels || s.levels.includes(r.l)) && (!s.types || s.types.includes(r.type)), s.n));
   return shuffle(Object.keys(cfg.mix).flatMap(id => take(WORLDS.findIndex(t => t.id === id), r => !cfg.types || cfg.types.includes(r.type), cfg.mix[id])));
 }
 const writePts = it => it.pts || 3;
+// Index of the write part and of the quiz part in APP.exam.parts.
+const writePart = () => APP.exam.writesLast ? 1 : 0;
+const quizPart = () => 1 - writePart();
 
 function startExam() {
   const cfg = APP.exam;
   const writes = cfg.writeItems ? cfg.writeItems() : shuffle(WORLDS.filter(t => Object.keys(cfg.mix).includes(t.id)).flatMap(t => t.levels.filter(lv => lv.type === 'write').flatMap(lv => lv.items))).slice(0, cfg.writes || 0);
-  run = { mode: 'exam', items: examRefs(cfg).map(itemFromRef).filter(Boolean), writes, writesFirst: !!cfg.parts, i: 0, correct: 0, combo: 0, xp: 0, answers: [], started: Date.now(), title: cfg.parts ? cfg.parts[1].title : `Probe-${examName}` };
-  run.total = run.items.length + run.writes.length;
+  run = { mode: 'exam', items: examRefs(cfg).map(itemFromRef).filter(Boolean), writes, writesFirst: !!cfg.parts && !cfg.writesLast, i: 0, correct: 0, combo: 0, xp: 0, answers: [], started: Date.now(), title: cfg.parts ? cfg.parts[quizPart()].title : `Probe-${examName}` };
+  run.total = cfg.writesLast ? run.items.length : run.items.length + run.writes.length;
   const wp = writes.reduce((s, it) => s + writePts(it), 0);
   const about = cfg.parts
-    ? `<div class="exam-parts">${cfg.parts.map((p, i) => `<div><b>${p.title}</b><span>${i ? `${run.items.length} Aufgaben, ${run.items.length} Punkte` : `${wp} Punkte`}</span><p>${p.intro}</p></div>`).join('')}</div>
+    ? `<div class="exam-parts">${cfg.parts.map((p, i) => `<div><b>${p.title}</b><span>${i === writePart() ? `${wp} Punkte` : `${run.items.length} Aufgaben, ${run.items.length} Punkte`}</span><p>${p.intro}</p></div>`).join('')}</div>
       <p class="lead" style="margin:12px auto">Wie in der echten Arbeit gibt es erst am Ende die Auswertung, mit Note.</p>`
     : `<p class="lead" style="margin:12px auto">${run.items.length} Aufgaben${writes.length ? ` und ${writes.length} Schreibaufgaben` : ''} aus allen Themen. Wie in der echten Arbeit gibt es erst am Ende die Auswertung, mit Note.</p>`;
   openStage(`<div class="result" style="padding-top:40px">
@@ -3448,8 +3457,9 @@ function startExam() {
 function examWrite(k) {
   if (k >= run.writes.length) return run.writesFirst ? examPart2() : examResult();
   const it = run.writes[k], parts = APP.exam.parts;
-  const label = parts ? `${parts[0].title}${run.writes.length > 1 ? ` ${k + 1}/${run.writes.length}` : ''}` : `Schreibaufgabe ${k + 1}/${run.writes.length}`;
-  const done = run.writesFirst ? k : run.items.length + k;
+  if (k === 0 && APP.exam.writesLast && !run.writeIntro) { run.writeIntro = true; return examBreak(parts[1], () => { run.total = run.writes.length; examWrite(0); }); }
+  const label = parts ? `${parts[writePart()].title}${run.writes.length > 1 ? ` ${k + 1}/${run.writes.length}` : ''}` : `Schreibaufgabe ${k + 1}/${run.writes.length}`;
+  const done = run.writesFirst || APP.exam.writesLast ? k : run.items.length + k;
   writeTask(it, `${stageTop(done / run.total)}<div class="qtitle">Probe-${examName} · ${label} · ${writePts(it)} Punkte</div>`, (score, text) => {
     run.answers.push({ write: true, it, score, text });
     examWrite(k + 1);
@@ -3458,12 +3468,14 @@ function examWrite(k) {
 
 // Between the two parts: a short title card, then the quiz items.
 function examPart2() {
-  const p = APP.exam.parts[1];
   if (!run.items.length) return examResult();
+  examBreak(APP.exam.parts[1], () => { run.total = run.items.length; quizStep(); });
+}
+function examBreak(p, next) {
   openStage(`<div class="result" style="padding-top:40px"><p class="hand">Teil 1 geschafft!</p><h1>${p.title}</h1>
     <p class="lead" style="margin:12px auto">${p.intro}</p>
     <div class="actions"><button class="btn warn" id="go">Weiter</button></div></div>`);
-  $('#go').onclick = () => { run.total = run.items.length; quizStep(); };
+  $('#go').onclick = next;
 }
 
 // German school grades from the percentage of points.
@@ -3474,7 +3486,8 @@ async function examResult() {
   const wPts = run.answers.filter(a => a.write).reduce((s, a) => s + a.score * writePts(a.it), 0);
   const wMax = run.writes.reduce((s, it) => s + writePts(it), 0), max = run.items.length + wMax;
   const r1 = x => String(Math.round(x * 2) / 2).replace('.', ',');
-  const split = APP.exam.parts ? `<p class="muted" style="margin:4px auto 10px">${APP.exam.parts[0].title}: ${r1(wPts)} von ${wMax} · ${APP.exam.parts[1].title}: ${r1(mcPts)} von ${run.items.length}</p>` : '';
+  const ps = APP.exam.parts, wLine = ps && `${ps[writePart()].title}: ${r1(wPts)} von ${wMax}`, qLine = ps && `${ps[quizPart()].title}: ${r1(mcPts)} von ${run.items.length}`;
+  const split = ps ? `<p class="muted" style="margin:4px auto 10px">${APP.exam.writesLast ? `${qLine} · ${wLine}` : `${wLine} · ${qLine}`}</p>` : '';
   const pts = Math.round((mcPts + wPts) * 2) / 2, pct = Math.round(pts / max * 100), grade = gradeFor(pct);
   const mins = Math.max(1, Math.round((Date.now() - run.started) / 60000));
   const xp = 40 + Math.round(mcPts * 5 + wPts * 5);
@@ -3497,7 +3510,7 @@ async function examResult() {
     <div class="rewards"><div class="reward">+${xp} XP</div>${+grade <= 2 ? `<div class="reward">${ICON.ticket}+2</div>` : ''}</div>
     <div class="actions"><button class="btn primary" id="toMap">Zum Lernpfad</button><button class="btn" id="again">Neue Probe</button></div>
     ${wrong.length ? `<h2 class="section-title" style="text-align:left">Das solltest du dir nochmal anschauen</h2>
-      <div class="options" style="text-align:left">${wrong.map(a => `<div class="opt" style="display:block;cursor:default"><b>${a.it.kind === 'swipe' ? a.it.t : (a.it.lead ? a.it.lead + ' ' : '') + a.it.q}</b><br>
+      <div class="options" style="text-align:left">${wrong.map(a => `<div class="opt" style="display:block;cursor:default"><b>${a.it.kind === 'swipe' ? a.it.t : (a.it.lead ? a.it.lead + ' ' : '') + String(a.it.q).replace(/<details[\s\S]*?<\/details>/g, '')}</b><br>
       <span class="muted">${a.given ? `Deine Antwort: ${esc(a.given)}. ` : ''}${itemSolution(a.it)} ${a.it.x || ''}</span></div>`).join('')}</div>
       <p class="muted">Diese Fragen liegen jetzt in deiner Fehlerkiste.</p>` : ''}
   </div>`);
@@ -5038,8 +5051,10 @@ function blitzGame(area, hud) {
 // ---------------------------------------------------------------------------
 function scorerQuestions(n) {
   // Answers longer than a short phrase do not fit on a goal.
+  // Questions with a whole reading text above them do not fit either.
   const short = o => String(o).replace(/<[^>]+>/g, '').length <= 70;
-  const items = allRefs().map(r => itemFromRef(r.ref)).filter(it => it && it.kind === 'mc' && !it.fig && !it.img && it.o.length >= 3 && it.o.every(short));
+  const brief = q => String(q).replace(/<[^>]+>/g, '').length <= 200;
+  const items = allRefs().map(r => itemFromRef(r.ref)).filter(it => it && it.kind === 'mc' && !it.fig && !it.img && it.o.length >= 3 && it.o.every(short) && brief(it.q));
   const open = shuffle(items.filter(it => state.mistakes[it.ref])).slice(0, Math.ceil(n / 2));
   const rest = shuffle(items.filter(it => !open.includes(it)));
   return shuffle([...open, ...rest.slice(0, n - open.length)]).map(it => {

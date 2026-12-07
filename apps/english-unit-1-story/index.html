@@ -1486,6 +1486,116 @@ const sayBtn = text => `<button type="button" class="say" data-say="${esc(text)}
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); speakEn(b.dataset.say); } });
 
 
+// Optional core module (manifest "modules": ["vocab"], after "speech"): quiz types for an
+// English word list. The app defines WORD (id -> word) in its own words.js; item keys are
+// word ids, spelling cards use "id.variant" (0 = correct spelling, 1+ = a misspelling).
+
+const deText = w => w.de.join('; ');
+const sameEn = (a, b) => WORD[a].en === WORD[b].en;
+const sample = (lv, keys) => shuffle(keys).slice(0, lv.n || keys.length);
+const others = (lv, id) => shuffle(lv.words.filter(o => o !== id && !sameEn(o, id)));
+
+// Accepted English answers: with or without "to", without sb/sth, it's = it is.
+function enAccept(w) {
+  const out = new Set();
+  [w.en, ...(w.alsoEn || [])].forEach(a => {
+    const base = [a, a.replace(/\s*\((AE|BE)\)/, '')];
+    base.forEach(b => {
+      const forms = [b, b.replace(/\bsb\b/, 'somebody'), b.replace(/\bsb\b/, 'someone'), b.replace(/ sb\b/, ''), b.replace(/\bsth\b/, 'something'), b.replace(/ sth\b/, '')];
+      forms.forEach(f => { out.add(f); out.add(f.replace(/^to /, '')); out.add(f.replace(/(\w)'s\b/, '$1 is')); });
+    });
+  });
+  return [...out];
+}
+// Accepted German answers: abbreviations spelled out or left away, "sich" optional, nouns with article.
+function deAccept(w) {
+  const out = new Set();
+  [...w.de, ...(w.alsoDe || [])].forEach(d => {
+    const forms = [d, d.replace(/jmdn\./g, 'jemanden'), d.replace(/jmdn\. /g, ''), d.replace(/etw\./g, 'etwas'), d.replace(/etw\. /g, ''),
+      d.replace(/\(sich\) /, ''), d.replace(/\((sich)\)/, '$1'), d.replace(/^sich (etw\. )?/, '')];
+    forms.forEach(f => { out.add(f); if (w.g) out.add(`${w.g} ${f}`); });
+  });
+  return [...out];
+}
+
+function explain(w) {
+  return `<b>${w.en}</b>: ${deText(w)}.${w.note ? ` ${w.note}` : ''}<br><i>${w.ex.replace('___', `<b>${w.gap}</b>`)}</i>`;
+}
+// Hints (a hint costs some XP): the example sentence with or without the word, then the first letter.
+const exWith = w => `<i>${w.ex.replace('___', `<b>${w.gap}</b>`)}</i>`;
+const exBlank = w => `<i>${w.ex.replace('___', '______')}</i>`;
+const firstLetter = w => { const e = w.en.replace(/^to /, ''); return `Es fängt mit <b>${e[0]}</b> an${w.en.startsWith('to ') ? ' (ein Verb, „to“ darfst du weglassen)' : ''} und hat ${e.replace(/[^A-Za-z]/g, '').length} Buchstaben.`; };
+const dePrompt = w => `${deText(w)}${w.hint ? `<small>${w.hint}</small>` : ''}`;
+
+// German -> English, typed and spelled exactly (no typo tolerance, the test checks spelling).
+function dtypeItem(lv, id, ref) {
+  const w = WORD[id]; if (!w) return null;
+  return { kind: 'type', ref, q: dePrompt(w), lead: 'Wie heißt das auf Englisch? Achte auf die Schreibweise.', x: explain(w),
+    fields: [{ label: 'Englisch', accept: enAccept(w), traps: w.traps || [], strict: true, sol: w.en }], hint: [`So steht es im Satz: ${exBlank(w)}`, firstLetter(w)] };
+}
+// English -> German, typed; one typo is fine here.
+function etypeItem(lv, id, ref) {
+  const w = WORD[id]; if (!w) return null;
+  return { kind: 'type', ref, q: `${w.en}${sayBtn(w.en)}`, lead: 'Was heißt das auf Deutsch? Eine Bedeutung reicht.', x: explain(w),
+    fields: [{ label: 'Deutsch', accept: deAccept(w), sol: deText(w) }], hint: [`So steht es im Satz: ${exWith(w)}`] };
+}
+function emcItem(lv, id, ref) {
+  const w = WORD[id]; if (!w) return null;
+  return mcFrom({ q: `Was heißt <b>${w.en}</b>? ${sayBtn(w.en)}`, o: [deText(w), ...others(lv, id).slice(0, 3).map(o => deText(WORD[o]))], a: 0, x: explain(w) }, ref, { hint: [`So steht es im Satz: ${exWith(w)}`] });
+}
+function dmcItem(lv, id, ref) {
+  const w = WORD[id]; if (!w) return null;
+  return mcFrom({ q: `Wie heißt <b>${deText(w)}</b> auf Englisch?${w.hint ? `<small class="qhint">${w.hint}</small>` : ''}`, o: [w.en, ...others(lv, id).slice(0, 3).map(o => WORD[o].en)], a: 0, x: explain(w) }, ref, { hint: [`So steht es im Satz: ${exBlank(w)}`, firstLetter(w)] });
+}
+function gapItem(lv, id, ref) {
+  const w = WORD[id]; if (!w) return null;
+  const wrong = others(lv, id).map(o => WORD[o].gap).filter(g => g.toLowerCase() !== w.gap.toLowerCase());
+  return mcFrom({ q: `<span class="gap-sent">${w.ex.replace('___', '<span class="blank">______</span>')}</span>`, o: [w.gap, ...[...new Set(wrong)].slice(0, 3)], a: 0, x: explain(w) }, ref, { hint: [`Gesucht ist das Wort für: <b>${deText(w)}</b>`] });
+}
+function pastItem(lv, id, ref) {
+  const w = WORD[id]; if (!w || !w.past) return null;
+  const [base, past] = w.past;
+  return { kind: 'type', ref, q: base, lead: 'Wie heißt die Vergangenheit (simple past)?', x: `${base} – <b>${past}</b>. ${explain(w)}`,
+    fields: [{ label: 'Simple past', accept: [past, ...(w.alsoPast || [])], traps: (w.traps || []).filter(t => t.answers.some(a => /ed$/.test(a))), strict: true, sol: past }] };
+}
+// Spelling cards: right or wrong spelling of a word, with its German meaning.
+function spellKeys(lv) {
+  const ids = shuffle(lv.words.filter(id => WORD[id].spell)).slice(0, lv.n || 12);
+  return ids.map((id, i) => `${id}.${i % 2 ? 1 + Math.floor(Math.random() * WORD[id].spell.length) : 0}`);
+}
+function spellItem(lv, key, ref) {
+  const [id, k] = key.split('.'), w = WORD[id]; if (!w || !w.spell) return null;
+  const shown = +k ? w.spell[+k - 1] : w.en;
+  if (!shown) return null;
+  return { kind: 'swipe', ref, prompt: 'Ist das Wort richtig geschrieben?', yes: 'Richtig', no: 'Falsch', ok: !+k,
+    t: `<span class="swipe-en">${shown}</span><span class="swipe-de">${deText(w)}</span>`,
+    x: +k ? `Richtig geschrieben: <b>${w.en}</b>.` : `<b>${w.en}</b> ist richtig geschrieben.` };
+}
+
+const VOCAB_QUIZ_TYPES = {
+  emc: { keys: lv => sample(lv, lv.words), item: emcItem },
+  dmc: { keys: lv => sample(lv, lv.words), item: dmcItem },
+  gap: { keys: lv => sample(lv, lv.words), item: gapItem },
+  dtype: { keys: lv => sample(lv, lv.words), item: dtypeItem },
+  etype: { keys: lv => sample(lv, lv.words), item: etypeItem },
+  past: { keys: lv => sample(lv, lv.words.filter(id => WORD[id].past)), item: pastItem },
+  spell: { keys: spellKeys, item: spellItem },
+};
+
+// Match level with six random pairs from the level's words.
+function vocabMatchLevel() {
+  const ids = shuffle(run.lv.words).reduce((acc, id) => acc.length < 6 && !acc.some(o => sameEn(o, id)) ? [...acc, id] : acc, []);
+  run.lv = { ...run.lv, pairs: ids.map(id => ({ a: WORD[id].en, b: deText(WORD[id]) })) };
+  matchLevel();
+}
+
+// Learn cards: card.words becomes a vocabulary table with a listen button per word.
+function vocabLearnExtras(c, mode) {
+  if (!c.words) return {};
+  return { bottom: `<table class="vtab"><tbody>${c.words.map(id => { const w = WORD[id]; return `<tr><td class="en">${w.en}${mode === 'card' ? sayBtn(w.en) : ''}</td><td>${deText(w)}<small>${w.ex.replace('___', w.gap)}</small></td></tr>`; }).join('')}</tbody></table>` };
+}
+
+
 // The 39 words of the test in textbook order (Unit 1, "Story", from "to smile" to "to roll").
 // en: English as in the book; de: German meanings as in the book (each one counts);
 // g: article for nouns; hint: context for German prompts that would be ambiguous;
@@ -1540,111 +1650,6 @@ const WORDS = [
 const WORD = Object.fromEntries(WORDS.map(w => [w.id, w]));
 const PART = [WORDS.slice(0, 13), WORDS.slice(13, 26), WORDS.slice(26)].map(ws => ws.map(w => w.id));
 const ALL_IDS = WORDS.map(w => w.id);
-
-
-// Quiz types for the English vocabulary (data in words.js). Item keys are word ids,
-// spelling cards use "id.variant" (0 = correct spelling, 1+ = a misspelling).
-
-const deText = w => w.de.join('; ');
-const sameEn = (a, b) => WORD[a].en === WORD[b].en;
-const sample = (lv, keys) => shuffle(keys).slice(0, lv.n || keys.length);
-const others = (lv, id) => shuffle(lv.words.filter(o => o !== id && !sameEn(o, id)));
-
-// Accepted English answers: with or without "to", without sb/sth, it's = it is.
-function enAccept(w) {
-  const out = new Set();
-  [w.en, ...(w.alsoEn || [])].forEach(a => {
-    const base = [a, a.replace(/\s*\((AE|BE)\)/, '')];
-    base.forEach(b => {
-      const forms = [b, b.replace(/\bsb\b/, 'somebody'), b.replace(/\bsb\b/, 'someone'), b.replace(/ sb\b/, ''), b.replace(/\bsth\b/, 'something'), b.replace(/ sth\b/, '')];
-      forms.forEach(f => { out.add(f); out.add(f.replace(/^to /, '')); out.add(f.replace(/(\w)'s\b/, '$1 is')); });
-    });
-  });
-  return [...out];
-}
-// Accepted German answers: abbreviations spelled out or left away, "sich" optional, nouns with article.
-function deAccept(w) {
-  const out = new Set();
-  [...w.de, ...(w.alsoDe || [])].forEach(d => {
-    const forms = [d, d.replace(/jmdn\./g, 'jemanden'), d.replace(/jmdn\. /g, ''), d.replace(/etw\./g, 'etwas'), d.replace(/etw\. /g, ''),
-      d.replace(/\(sich\) /, ''), d.replace(/\((sich)\)/, '$1'), d.replace(/^sich (etw\. )?/, '')];
-    forms.forEach(f => { out.add(f); if (w.g) out.add(`${w.g} ${f}`); });
-  });
-  return [...out];
-}
-
-function explain(w) {
-  return `<b>${w.en}</b>: ${deText(w)}.${w.note ? ` ${w.note}` : ''}<br><i>${w.ex.replace('___', `<b>${w.gap}</b>`)}</i>`;
-}
-const dePrompt = w => `${deText(w)}${w.hint ? `<small>${w.hint}</small>` : ''}`;
-
-// German -> English, typed and spelled exactly (no typo tolerance, the test checks spelling).
-function dtypeItem(lv, id, ref) {
-  const w = WORD[id]; if (!w) return null;
-  return { kind: 'type', ref, q: dePrompt(w), lead: 'Wie heißt das auf Englisch? Achte auf die Schreibweise.', x: explain(w),
-    fields: [{ label: 'Englisch', accept: enAccept(w), traps: w.traps || [], strict: true, sol: w.en }] };
-}
-// English -> German, typed; one typo is fine here.
-function etypeItem(lv, id, ref) {
-  const w = WORD[id]; if (!w) return null;
-  return { kind: 'type', ref, q: `${w.en}${sayBtn(w.en)}`, lead: 'Was heißt das auf Deutsch? Eine Bedeutung reicht.', x: explain(w),
-    fields: [{ label: 'Deutsch', accept: deAccept(w), sol: deText(w) }] };
-}
-function emcItem(lv, id, ref) {
-  const w = WORD[id]; if (!w) return null;
-  return mcFrom({ q: `Was heißt <b>${w.en}</b>? ${sayBtn(w.en)}`, o: [deText(w), ...others(lv, id).slice(0, 3).map(o => deText(WORD[o]))], a: 0, x: explain(w) }, ref);
-}
-function dmcItem(lv, id, ref) {
-  const w = WORD[id]; if (!w) return null;
-  return mcFrom({ q: `Wie heißt <b>${deText(w)}</b> auf Englisch?${w.hint ? `<small class="qhint">${w.hint}</small>` : ''}`, o: [w.en, ...others(lv, id).slice(0, 3).map(o => WORD[o].en)], a: 0, x: explain(w) }, ref);
-}
-function gapItem(lv, id, ref) {
-  const w = WORD[id]; if (!w) return null;
-  const wrong = others(lv, id).map(o => WORD[o].gap).filter(g => g.toLowerCase() !== w.gap.toLowerCase());
-  return mcFrom({ q: `<span class="gap-sent">${w.ex.replace('___', '<span class="blank">______</span>')}</span>`, o: [w.gap, ...[...new Set(wrong)].slice(0, 3)], a: 0, x: explain(w) }, ref);
-}
-function pastItem(lv, id, ref) {
-  const w = WORD[id]; if (!w || !w.past) return null;
-  const [base, past] = w.past;
-  return { kind: 'type', ref, q: base, lead: 'Wie heißt die Vergangenheit (simple past)?', x: `${base} – <b>${past}</b>. ${explain(w)}`,
-    fields: [{ label: 'Simple past', accept: [past, ...(w.alsoPast || [])], traps: (w.traps || []).filter(t => t.answers.some(a => /ed$/.test(a))), strict: true, sol: past }] };
-}
-// Spelling cards: right or wrong spelling of a word, with its German meaning.
-function spellKeys(lv) {
-  const ids = shuffle(lv.words.filter(id => WORD[id].spell)).slice(0, lv.n || 12);
-  return ids.map((id, i) => `${id}.${i % 2 ? 1 + Math.floor(Math.random() * WORD[id].spell.length) : 0}`);
-}
-function spellItem(lv, key, ref) {
-  const [id, k] = key.split('.'), w = WORD[id]; if (!w || !w.spell) return null;
-  const shown = +k ? w.spell[+k - 1] : w.en;
-  if (!shown) return null;
-  return { kind: 'swipe', ref, prompt: 'Ist das Wort richtig geschrieben?', yes: 'Richtig', no: 'Falsch', ok: !+k,
-    t: `<span class="swipe-en">${shown}</span><span class="swipe-de">${deText(w)}</span>`,
-    x: +k ? `Richtig geschrieben: <b>${w.en}</b>.` : `<b>${w.en}</b> ist richtig geschrieben.` };
-}
-
-const VOCAB_QUIZ_TYPES = {
-  emc: { keys: lv => sample(lv, lv.words), item: emcItem },
-  dmc: { keys: lv => sample(lv, lv.words), item: dmcItem },
-  gap: { keys: lv => sample(lv, lv.words), item: gapItem },
-  dtype: { keys: lv => sample(lv, lv.words), item: dtypeItem },
-  etype: { keys: lv => sample(lv, lv.words), item: etypeItem },
-  past: { keys: lv => sample(lv, lv.words.filter(id => WORD[id].past)), item: pastItem },
-  spell: { keys: spellKeys, item: spellItem },
-};
-
-// Match level with six random pairs from the level's words.
-function vocabMatchLevel() {
-  const ids = shuffle(run.lv.words).reduce((acc, id) => acc.length < 6 && !acc.some(o => sameEn(o, id)) ? [...acc, id] : acc, []);
-  run.lv = { ...run.lv, pairs: ids.map(id => ({ a: WORD[id].en, b: deText(WORD[id]) })) };
-  matchLevel();
-}
-
-// Learn cards: card.words becomes a vocabulary table with a listen button per word.
-function vocabLearnExtras(c, mode) {
-  if (!c.words) return {};
-  return { bottom: `<table class="vtab"><tbody>${c.words.map(id => { const w = WORD[id]; return `<tr><td class="en">${w.en}${mode === 'card' ? sayBtn(w.en) : ''}</td><td>${deText(w)}<small>${w.ex.replace('___', w.gap)}</small></td></tr>`; }).join('')}</tbody></table>` };
-}
 
 
 // Worlds of the English app. Never reorder worlds or levels once published,
@@ -2218,7 +2223,8 @@ function pruneMistakes() {
 }
 function quizItems(t, l) {
   const lv = WORLDS[t].levels[l], id = WORLDS[t].id, qt = QUIZ_TYPES[lv.type];
-  return shuffle(qt.keys(lv)).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);
+  // ordered: true keeps the items in their order, e.g. a reading text that opens with its first task.
+  return (lv.ordered ? qt.keys(lv) : shuffle(qt.keys(lv))).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);
 }
 function allRefs() {
   const refs = [];
@@ -3189,23 +3195,31 @@ function boardStep(it, title, top) {
 //   writeItems: () => [writeItem, ...]   the write tasks (a write item may set pts, default 3)
 //   parts: [{ title, intro }, { title, intro }]   part 1 holds the write tasks, part 2 the quiz items
 // The write tasks then come first, as when a class test opens with a translation.
+// With writesLast: true the order turns round (part 1 the quiz items, part 2 the write tasks),
+// as when a class test ends with a text to write.
 
 function examRefs(cfg) {
   const refs0 = allRefs().map(r => ({ ...r, l: +r.ref.split('|')[1] }));
-  const take = (ti, f, n) => shuffle(refs0.filter(r => r.t === ti && f(r))).slice(0, n).map(r => r.ref);
+  // Items of an ordered level (a reading text with its tasks) keep their order in the exam too.
+  const keyOf = r => +r.ref.split('|')[2] || 0;
+  const take = (ti, f, n) => shuffle(refs0.filter(r => r.t === ti && f(r))).slice(0, n)
+    .sort((a, b) => a.l === b.l && WORLDS[ti].levels[a.l].ordered ? keyOf(a) - keyOf(b) : 0).map(r => r.ref);
   if (cfg.seq) return cfg.seq.flatMap(s => take(WORLDS.findIndex(t => t.id === s.world), r => (!s.levels || s.levels.includes(r.l)) && (!s.types || s.types.includes(r.type)), s.n));
   return shuffle(Object.keys(cfg.mix).flatMap(id => take(WORLDS.findIndex(t => t.id === id), r => !cfg.types || cfg.types.includes(r.type), cfg.mix[id])));
 }
 const writePts = it => it.pts || 3;
+// Index of the write part and of the quiz part in APP.exam.parts.
+const writePart = () => APP.exam.writesLast ? 1 : 0;
+const quizPart = () => 1 - writePart();
 
 function startExam() {
   const cfg = APP.exam;
   const writes = cfg.writeItems ? cfg.writeItems() : shuffle(WORLDS.filter(t => Object.keys(cfg.mix).includes(t.id)).flatMap(t => t.levels.filter(lv => lv.type === 'write').flatMap(lv => lv.items))).slice(0, cfg.writes || 0);
-  run = { mode: 'exam', items: examRefs(cfg).map(itemFromRef).filter(Boolean), writes, writesFirst: !!cfg.parts, i: 0, correct: 0, combo: 0, xp: 0, answers: [], started: Date.now(), title: cfg.parts ? cfg.parts[1].title : `Probe-${examName}` };
-  run.total = run.items.length + run.writes.length;
+  run = { mode: 'exam', items: examRefs(cfg).map(itemFromRef).filter(Boolean), writes, writesFirst: !!cfg.parts && !cfg.writesLast, i: 0, correct: 0, combo: 0, xp: 0, answers: [], started: Date.now(), title: cfg.parts ? cfg.parts[quizPart()].title : `Probe-${examName}` };
+  run.total = cfg.writesLast ? run.items.length : run.items.length + run.writes.length;
   const wp = writes.reduce((s, it) => s + writePts(it), 0);
   const about = cfg.parts
-    ? `<div class="exam-parts">${cfg.parts.map((p, i) => `<div><b>${p.title}</b><span>${i ? `${run.items.length} Aufgaben, ${run.items.length} Punkte` : `${wp} Punkte`}</span><p>${p.intro}</p></div>`).join('')}</div>
+    ? `<div class="exam-parts">${cfg.parts.map((p, i) => `<div><b>${p.title}</b><span>${i === writePart() ? `${wp} Punkte` : `${run.items.length} Aufgaben, ${run.items.length} Punkte`}</span><p>${p.intro}</p></div>`).join('')}</div>
       <p class="lead" style="margin:12px auto">Wie in der echten Arbeit gibt es erst am Ende die Auswertung, mit Note.</p>`
     : `<p class="lead" style="margin:12px auto">${run.items.length} Aufgaben${writes.length ? ` und ${writes.length} Schreibaufgaben` : ''} aus allen Themen. Wie in der echten Arbeit gibt es erst am Ende die Auswertung, mit Note.</p>`;
   openStage(`<div class="result" style="padding-top:40px">
@@ -3220,8 +3234,9 @@ function startExam() {
 function examWrite(k) {
   if (k >= run.writes.length) return run.writesFirst ? examPart2() : examResult();
   const it = run.writes[k], parts = APP.exam.parts;
-  const label = parts ? `${parts[0].title}${run.writes.length > 1 ? ` ${k + 1}/${run.writes.length}` : ''}` : `Schreibaufgabe ${k + 1}/${run.writes.length}`;
-  const done = run.writesFirst ? k : run.items.length + k;
+  if (k === 0 && APP.exam.writesLast && !run.writeIntro) { run.writeIntro = true; return examBreak(parts[1], () => { run.total = run.writes.length; examWrite(0); }); }
+  const label = parts ? `${parts[writePart()].title}${run.writes.length > 1 ? ` ${k + 1}/${run.writes.length}` : ''}` : `Schreibaufgabe ${k + 1}/${run.writes.length}`;
+  const done = run.writesFirst || APP.exam.writesLast ? k : run.items.length + k;
   writeTask(it, `${stageTop(done / run.total)}<div class="qtitle">Probe-${examName} · ${label} · ${writePts(it)} Punkte</div>`, (score, text) => {
     run.answers.push({ write: true, it, score, text });
     examWrite(k + 1);
@@ -3230,12 +3245,14 @@ function examWrite(k) {
 
 // Between the two parts: a short title card, then the quiz items.
 function examPart2() {
-  const p = APP.exam.parts[1];
   if (!run.items.length) return examResult();
+  examBreak(APP.exam.parts[1], () => { run.total = run.items.length; quizStep(); });
+}
+function examBreak(p, next) {
   openStage(`<div class="result" style="padding-top:40px"><p class="hand">Teil 1 geschafft!</p><h1>${p.title}</h1>
     <p class="lead" style="margin:12px auto">${p.intro}</p>
     <div class="actions"><button class="btn warn" id="go">Weiter</button></div></div>`);
-  $('#go').onclick = () => { run.total = run.items.length; quizStep(); };
+  $('#go').onclick = next;
 }
 
 // German school grades from the percentage of points.
@@ -3246,7 +3263,8 @@ async function examResult() {
   const wPts = run.answers.filter(a => a.write).reduce((s, a) => s + a.score * writePts(a.it), 0);
   const wMax = run.writes.reduce((s, it) => s + writePts(it), 0), max = run.items.length + wMax;
   const r1 = x => String(Math.round(x * 2) / 2).replace('.', ',');
-  const split = APP.exam.parts ? `<p class="muted" style="margin:4px auto 10px">${APP.exam.parts[0].title}: ${r1(wPts)} von ${wMax} · ${APP.exam.parts[1].title}: ${r1(mcPts)} von ${run.items.length}</p>` : '';
+  const ps = APP.exam.parts, wLine = ps && `${ps[writePart()].title}: ${r1(wPts)} von ${wMax}`, qLine = ps && `${ps[quizPart()].title}: ${r1(mcPts)} von ${run.items.length}`;
+  const split = ps ? `<p class="muted" style="margin:4px auto 10px">${APP.exam.writesLast ? `${qLine} · ${wLine}` : `${wLine} · ${qLine}`}</p>` : '';
   const pts = Math.round((mcPts + wPts) * 2) / 2, pct = Math.round(pts / max * 100), grade = gradeFor(pct);
   const mins = Math.max(1, Math.round((Date.now() - run.started) / 60000));
   const xp = 40 + Math.round(mcPts * 5 + wPts * 5);
@@ -3269,7 +3287,7 @@ async function examResult() {
     <div class="rewards"><div class="reward">+${xp} XP</div>${+grade <= 2 ? `<div class="reward">${ICON.ticket}+2</div>` : ''}</div>
     <div class="actions"><button class="btn primary" id="toMap">Zum Lernpfad</button><button class="btn" id="again">Neue Probe</button></div>
     ${wrong.length ? `<h2 class="section-title" style="text-align:left">Das solltest du dir nochmal anschauen</h2>
-      <div class="options" style="text-align:left">${wrong.map(a => `<div class="opt" style="display:block;cursor:default"><b>${a.it.kind === 'swipe' ? a.it.t : (a.it.lead ? a.it.lead + ' ' : '') + a.it.q}</b><br>
+      <div class="options" style="text-align:left">${wrong.map(a => `<div class="opt" style="display:block;cursor:default"><b>${a.it.kind === 'swipe' ? a.it.t : (a.it.lead ? a.it.lead + ' ' : '') + String(a.it.q).replace(/<details[\s\S]*?<\/details>/g, '')}</b><br>
       <span class="muted">${a.given ? `Deine Antwort: ${esc(a.given)}. ` : ''}${itemSolution(a.it)} ${a.it.x || ''}</span></div>`).join('')}</div>
       <p class="muted">Diese Fragen liegen jetzt in deiner Fehlerkiste.</p>` : ''}
   </div>`);
@@ -4810,8 +4828,10 @@ function blitzGame(area, hud) {
 // ---------------------------------------------------------------------------
 function scorerQuestions(n) {
   // Answers longer than a short phrase do not fit on a goal.
+  // Questions with a whole reading text above them do not fit either.
   const short = o => String(o).replace(/<[^>]+>/g, '').length <= 70;
-  const items = allRefs().map(r => itemFromRef(r.ref)).filter(it => it && it.kind === 'mc' && !it.fig && !it.img && it.o.length >= 3 && it.o.every(short));
+  const brief = q => String(q).replace(/<[^>]+>/g, '').length <= 200;
+  const items = allRefs().map(r => itemFromRef(r.ref)).filter(it => it && it.kind === 'mc' && !it.fig && !it.img && it.o.length >= 3 && it.o.every(short) && brief(it.q));
   const open = shuffle(items.filter(it => state.mistakes[it.ref])).slice(0, Math.ceil(n / 2));
   const rest = shuffle(items.filter(it => !open.includes(it)));
   return shuffle([...open, ...rest.slice(0, n - open.length)]).map(it => {

@@ -221,7 +221,8 @@ function pruneMistakes() {
 }
 function quizItems(t, l) {
   const lv = WORLDS[t].levels[l], id = WORLDS[t].id, qt = QUIZ_TYPES[lv.type];
-  return shuffle(qt.keys(lv)).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);
+  // ordered: true keeps the items in their order, e.g. a reading text that opens with its first task.
+  return (lv.ordered ? qt.keys(lv) : shuffle(qt.keys(lv))).map(k => qt.item(lv, k, `${id}|${l}|${k}`)).filter(Boolean);
 }
 function allRefs() {
   const refs = [];

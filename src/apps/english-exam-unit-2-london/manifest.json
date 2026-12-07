@@ -1,0 +1,20 @@
+{
+  "id": "english-exam-unit-2-london",
+  "title": "London-Arena: Englisch-Klassenarbeit Unit 2",
+  "school": "Gymnasium",
+  "subject": "Englisch",
+  "grade": "Klasse 6",
+  "about": "Unit 2 „London“, Check-in und Station 1: Vokabeln S. 225–227, going to future mit Verneinung und Fragen, die richtige Zeit, Reading mit „Who thinks this?“, Sehenswürdigkeiten in London und Writing „A special place“, mit einer Probearbeit wie die Übungsarbeit",
+  "storeKey": "kla:english-exam-unit-2-london",
+  "exam": {
+    "kind": "Klassenarbeit",
+    "gender": "f",
+    "date": "2026-12-10",
+    "topics": "Unit 2 London, Check-in und Station 1: Reading, Grammar (going to future) und Writing"
+  },
+  "packs": ["football"],
+  "modules": ["speech", "vocab"],
+  "scripts": ["words.js", "content.js", "art.js", "app.js"],
+  "fonts": ["Lilita One"],
+  "cover": "img/hero.webp"
+}

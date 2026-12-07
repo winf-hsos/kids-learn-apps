@@ -5,8 +5,10 @@
 // ---------------------------------------------------------------------------
 function scorerQuestions(n) {
   // Answers longer than a short phrase do not fit on a goal.
+  // Questions with a whole reading text above them do not fit either.
   const short = o => String(o).replace(/<[^>]+>/g, '').length <= 70;
-  const items = allRefs().map(r => itemFromRef(r.ref)).filter(it => it && it.kind === 'mc' && !it.fig && !it.img && it.o.length >= 3 && it.o.every(short));
+  const brief = q => String(q).replace(/<[^>]+>/g, '').length <= 200;
+  const items = allRefs().map(r => itemFromRef(r.ref)).filter(it => it && it.kind === 'mc' && !it.fig && !it.img && it.o.length >= 3 && it.o.every(short) && brief(it.q));
   const open = shuffle(items.filter(it => state.mistakes[it.ref])).slice(0, Math.ceil(n / 2));
   const rest = shuffle(items.filter(it => !open.includes(it)));
   return shuffle([...open, ...rest.slice(0, n - open.length)]).map(it => {

@@ -43,6 +43,21 @@
   "url": "apps/chemistry-lab/"
  },
  {
+  "id": "english-exam-unit-2-london",
+  "title": "London-Arena: Englisch-Klassenarbeit Unit 2",
+  "school": "Gymnasium",
+  "subject": "Englisch",
+  "grade": "Klasse 6",
+  "exam": {
+   "kind": "Klassenarbeit",
+   "gender": "f",
+   "date": "2026-12-10",
+   "topics": "Unit 2 London, Check-in und Station 1: Reading, Grammar (going to future) und Writing"
+  },
+  "cover": "apps/english-exam-unit-2-london/img/hero.webp",
+  "url": "apps/english-exam-unit-2-london/"
+ },
+ {
   "id": "english-irregular-verbs",
   "title": "Englisch-Vokabeln: Klasse 6 – Irregular Verbs",
   "school": "Gymnasium",
