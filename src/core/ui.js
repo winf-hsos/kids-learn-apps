@@ -2,7 +2,10 @@
 
 let tab = Cloud.parentMode ? 'arcade' : 'home';
 
+// An app may bring its own shell (APP.shell with render() and optionally status()), e.g. the
+// picture-first shell for pre-readers in modules/kita.js; the engine then calls it instead.
 function renderStatus() {
+  if (APP.shell) return APP.shell.status && APP.shell.status();
   const ri = rankIndex(), cur = RANKS[ri], next = RANKS[ri + 1];
   const pct = next ? (state.xp - cur.xp) / (next.xp - cur.xp) * 100 : 100;
   $('#status').innerHTML = `
@@ -28,6 +31,7 @@ function renderTabs() {
 }
 
 function render() {
+  if (APP.shell) return APP.shell.render();
   renderStatus(); renderTabs();
   const m = $('#main');
   if (tab === 'home') m.innerHTML = homeHtml();

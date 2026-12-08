@@ -1,0 +1,13 @@
+{
+  "id": "fairy-numbers-letters",
+  "title": "Feenland: Zahlen und Buchstaben",
+  "school": "Kita",
+  "subject": "Vorschule",
+  "grade": "Kita",
+  "about": "Zahlen bis 10 zählen, erkennen und nachspuren, Zusammenzählen bis 10, Großbuchstaben mit Anlauten und Nachspuren und Muster; eine Fee spricht alles vor, für jede Runde gibt es einen Sticker fürs Stickerbuch, dazu Malen nach Zahlen und ein Einhorn zum Verkleiden",
+  "storeKey": "kla:fairy-numbers-letters",
+  "modules": ["kita", "kita-tasks", "kita-trace", "kita-rewards"],
+  "scripts": ["content.js", "art.js", "app.js"],
+  "fonts": ["Andika:wght@400;700", "Fredoka:wght@400;600;700"],
+  "cover": "img/hero.webp"
+}

@@ -1,0 +1,3 @@
+/* Fairy land: lilac and pink, with the shell's soft background (modules/kita.css). */
+body.kita { --accent: #7A4FD6; --k-bg1: #FDEBFA; --k-bg2: #E4EEFF; }
+body.kita .toasts { display: none; }

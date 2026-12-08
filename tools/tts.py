@@ -1,5 +1,10 @@
 """Record the learn cards of an app as MP3 files with ElevenLabs, so the app can read them aloud.
 
+An app may also list short phrases in a global VOICE object (key -> German text), e.g. the
+prompts and praise of the picture-first apps for pre-readers (modules/kita.js); they are
+recorded as "say/<key>" and played with sayKey(). Settings such as a calmer delivery can be
+passed with --stability.
+
 Usage:
   python tools/tts.py <app-id> --voice <voice-id> [--dry-run]
 
@@ -35,8 +40,13 @@ const manifest = JSON.parse(fs.readFileSync(path.join(appDir, 'manifest.json'), 
 const ctx = vm.createContext({ console });
 const files = [...(manifest.packs || []).map(p => path.join(src, 'packs', p + '.js')), ...manifest.scripts.map(s => path.join(appDir, s))];
 vm.runInContext('const MANIFEST = ' + JSON.stringify(manifest) + ';', ctx);
+// The app's core modules come first (as in build.py); one that needs the browser is skipped.
+for (const name of manifest.modules || []) {
+  const f = path.join(src, 'core', 'modules', name + '.js');
+  try { vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }); } catch (e) { /* browser-only module */ }
+}
 for (const f of files) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
-vm.runInContext('globalThis.__cards = JSON.stringify(APP.topics.map(t => ({ id: t.id, learn: t.learn })))', ctx);
+vm.runInContext('globalThis.__cards = JSON.stringify({ worlds: APP.topics.map(t => ({ id: t.id, learn: t.learn || [] })), voice: typeof VOICE === "undefined" ? {} : VOICE })', ctx);
 process.stdout.write(ctx.__cards);
 """
 
@@ -88,8 +98,11 @@ def spoken_text(card: dict) -> str:
     return " ".join(p for p in parts if p)
 
 
-def record(text: str, voice: str, key: str) -> bytes:
-    body = json.dumps({"text": text, "model_id": MODEL, "language_code": "de"}).encode()
+def record(text: str, voice: str, key: str, stability: float | None = None) -> bytes:
+    payload = {"text": text, "model_id": MODEL, "language_code": "de"}
+    if stability is not None:
+        payload["voice_settings"] = {"stability": stability, "similarity_boost": 0.75, "style": 0.3}
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_64", data=body,
         headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
@@ -104,12 +117,14 @@ def main() -> None:
     ap.add_argument("app")
     ap.add_argument("--voice", required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--stability", type=float, default=None)
     args = ap.parse_args()
     app_dir = ROOT / "src" / "apps" / args.app
     out = subprocess.run(["node", "-e", NODE_EXTRACT, str(ROOT / "src"), str(app_dir)], capture_output=True, text=True, encoding="utf-8")
     if out.returncode:
         raise SystemExit(out.stderr)
-    worlds = json.loads(out.stdout)
+    extracted = json.loads(out.stdout)
+    worlds, phrases = extracted["worlds"], extracted["voice"]
 
     audio_dir, index_path = app_dir / "audio", app_dir / "audio.json"
     jobs, index = [], {}
@@ -121,9 +136,16 @@ def main() -> None:
             index[f"{world['id']}/{i}"] = f"audio/{name}"
             if not (audio_dir / name).exists():
                 jobs.append((name, text))
+    for k, text in phrases.items():
+        text = clean(text)
+        digest = hashlib.sha1(f"{MODEL}|{args.voice}|{args.stability}|{text}".encode()).hexdigest()[:10]
+        name = f"say-{re.sub(r'[^a-zA-Z0-9-]', '_', k)}-{digest}.mp3"
+        index[f"say/{k}"] = f"audio/{name}"
+        if not (audio_dir / name).exists():
+            jobs.append((name, text))
 
     total = sum(len(t) for _, t in jobs)
-    print(f"{len(index)} cards, {len(jobs)} to record, {total} characters")
+    print(f"{len(index)} cards and phrases, {len(jobs)} to record, {total} characters")
     if args.dry_run:
         for name, text in jobs:
             print(f"\n[{name}]\n{text}")
@@ -132,9 +154,16 @@ def main() -> None:
     if not key:
         raise SystemExit("Set ELEVENLABS_API_KEY first.")
     audio_dir.mkdir(exist_ok=True)
-    for n, (name, text) in enumerate(jobs, 1):
-        (audio_dir / name).write_bytes(record(text, args.voice, key))
-        print(f"  {n}/{len(jobs)} {name}")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def job(item):
+        name, text = item
+        (audio_dir / name).write_bytes(record(text, args.voice, key, args.stability if name.startswith("say-") else None))
+        return name
+    # A few requests at once; ElevenLabs allows several concurrent requests per account.
+    with ThreadPoolExecutor(4) as pool:
+        for n, name in enumerate(pool.map(job, jobs), 1):
+            print(f"  {n}/{len(jobs)} {name}", flush=True)
     used = set(pathlib.PurePosixPath(p).name for p in index.values())
     for old in audio_dir.glob("*.mp3"):
         if old.name not in used:

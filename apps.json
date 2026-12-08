@@ -118,6 +118,15 @@
   "url": "apps/english-unit-1-story/"
  },
  {
+  "id": "fairy-numbers-letters",
+  "title": "Feenland: Zahlen und Buchstaben",
+  "school": "Kita",
+  "subject": "Vorschule",
+  "grade": "Kita",
+  "cover": "apps/fairy-numbers-letters/img/hero.webp",
+  "url": "apps/fairy-numbers-letters/"
+ },
+ {
   "id": "german-word-classes",
   "title": "Deutsch: Klasse 6 – Wortarten, Zeitformen & Rechtschreibung",
   "school": "Gymnasium",

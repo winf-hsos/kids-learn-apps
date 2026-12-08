@@ -1,0 +1,233 @@
+/* Kita shell (modules/kita.js): big pictures and buttons for small fingers, almost no text.
+   Always light and soft; apps set --k-bg1/--k-bg2 and --accent in their styles.css. */
+body.kita {
+  --k-bg1: #FCEBFF; --k-bg2: #E3F1FF;
+  --k-ink: #4B3A6B; --k-soft: #8C7BAE; --k-card: #FFFFFF; --k-line: #E8DDF7;
+  --k-gold: #FFC93D; --k-good: #3DBB6C; --k-bad: #F2667A;
+  --f-glyph: 'Andika', 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+  --f-round: 'Fredoka', 'Andika', 'Segoe UI', sans-serif;
+  --f-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  color-scheme: light;
+  background: linear-gradient(170deg, var(--k-bg1), var(--k-bg2)) fixed;
+  color: var(--k-ink);
+  font-family: var(--f-round);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+body.kita #status, body.kita #tabs { display: none; }
+body.kita .app { max-width: 1000px; padding-block: 0 28px; }
+:where(body.kita) button { font-family: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* ---------- top bar and small buttons ---------- */
+.ktop { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 0 10px; }
+.kicon { width: 54px; height: 54px; flex: none; border-radius: 50%; border: 0; background: var(--k-card); box-shadow: 0 4px 0 var(--k-line), 0 8px 18px -10px rgba(75, 58, 107, .5); display: grid; place-items: center; cursor: pointer; color: var(--k-ink); }
+.kicon svg { width: 28px; height: 28px; }
+.kicon.faint { opacity: .45; width: 44px; height: 44px; }
+.kicon:active, .kbig:active, .ktile:active, .klevel:active, .kopt:active { transform: translateY(3px); }
+.kchips { display: flex; gap: 8px; }
+.kchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 8px; background: var(--k-card); border-radius: 999px; box-shadow: 0 3px 0 var(--k-line); font-size: 24px; font-weight: 600; cursor: pointer; }
+.kchip svg { width: 30px; height: 30px; }
+.kstar path { fill: #E6DFF5; stroke: #CFC3EA; stroke-width: 1; stroke-linejoin: round; }
+.kstar.on path { fill: var(--k-gold); stroke: #E0A100; }
+.kstars { display: inline-flex; gap: 1px; }
+.kstars .kstar { width: 22px; height: 22px; }
+.kbig { width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--k-card); box-shadow: 0 6px 0 var(--k-line), 0 12px 24px -12px rgba(75, 58, 107, .6); display: grid; place-items: center; cursor: pointer; color: var(--k-ink); }
+.kbig svg { width: 46px; height: 46px; }
+.kbig.go { background: var(--k-good); color: #fff; box-shadow: 0 6px 0 #2A8A4F, 0 12px 24px -12px rgba(30, 110, 60, .7); }
+.kbig.pink { background: #F9C6E0; }
+.kbig.pink svg { width: 64px; height: 64px; }
+.pulse { animation: kpulse 1.4s ease-in-out infinite; }
+@keyframes kpulse { 50% { transform: scale(1.08); } }
+
+/* ---------- start splash ---------- */
+.ksplash { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; align-content: center; gap: 18px; background: linear-gradient(170deg, var(--k-bg1), var(--k-bg2)); cursor: pointer; }
+.ksplash img { width: min(260px, 60vw); animation: kfloat 3s ease-in-out infinite; }
+.ksplash .kbig { width: 120px; height: 120px; }
+.ksplash .kbig svg { width: 64px; height: 64px; }
+@keyframes kfloat { 50% { transform: translateY(-10px); } }
+
+/* ---------- home ---------- */
+.khero { position: relative; border-radius: 28px; overflow: hidden; box-shadow: 0 6px 0 var(--k-line); height: clamp(130px, 26vh, 260px); }
+.khero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.speak { position: absolute; right: 12px; bottom: 12px; }
+.kgrid { display: grid; gap: 14px; margin-top: 16px; }
+.kgrid.worlds { grid-template-columns: repeat(2, 1fr); }
+.kgrid.plays { grid-template-columns: repeat(3, 1fr); }
+.kgrid.plays .ktile { aspect-ratio: 1.15; }
+@media (min-width: 720px) { .kgrid.worlds { grid-template-columns: repeat(4, 1fr); } }
+.ktile { position: relative; padding: 0; border: 0; border-radius: 26px; overflow: hidden; background: var(--k-card); box-shadow: 0 6px 0 var(--k-line), 0 14px 26px -16px rgba(75, 58, 107, .6); cursor: pointer; aspect-ratio: 1; }
+.ktile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ktile.world { aspect-ratio: .86; }
+.ktile.world img { position: absolute; top: 0; left: 0; height: 78%; }
+.ktile .kglyph, .kworld-head .kglyph { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-family: var(--f-glyph); font-weight: 700; font-size: clamp(26px, 6vw, 38px); color: var(--tc); letter-spacing: .06em; line-height: 1; }
+.kmeter { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 6px; border-radius: 6px; background: var(--k-line); overflow: hidden; }
+.kmeter i { display: block; height: 100%; background: var(--k-gold); border-radius: 6px; }
+.kbadge { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); font-size: 20px; font-weight: 600; box-shadow: 0 2px 0 var(--k-line); }
+.kbadge svg { width: 24px; height: 24px; }
+.kbadge.ok { background: var(--k-good); color: #fff; padding: 6px; }
+
+/* ---------- world ---------- */
+.kworld-head { position: relative; border-radius: 26px; overflow: hidden; background: var(--k-card); box-shadow: 0 6px 0 var(--k-line); height: 170px; }
+.kworld-head img { width: 100%; height: 120px; object-fit: cover; object-position: center 35%; display: block; }
+.kworld-head .kglyph { bottom: 8px; }
+.kgroup { margin-top: 16px; background: rgba(255, 255, 255, .6); border-radius: 26px; padding: 12px 14px 16px; }
+.kgroup-name { font-family: var(--f-glyph); font-weight: 700; font-size: 30px; letter-spacing: .12em; color: var(--k-soft); text-align: center; margin-bottom: 6px; }
+.klevels { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.klevel { width: 96px; padding: 0; border: 0; background: none; display: grid; justify-items: center; gap: 4px; cursor: pointer; }
+.kicon-lv { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--k-card); box-shadow: 0 5px 0 var(--k-line), 0 10px 20px -12px rgba(75, 58, 107, .6); font-family: var(--f-glyph); font-weight: 700; font-size: 30px; color: var(--tc); line-height: 1; }
+.kicon-lv .kemoji { font-size: 40px; }
+.klevel.done .kicon-lv { background: color-mix(in srgb, var(--tc) 14%, #fff); }
+.klevel.next .kicon-lv { box-shadow: 0 0 0 5px var(--k-gold), 0 5px 0 var(--k-line); animation: kpulse 1.6s ease-in-out infinite; }
+
+/* ---------- a round ---------- */
+.kstage { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: linear-gradient(170deg, var(--k-bg1), var(--k-bg2)); padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(12px, env(safe-area-inset-left, 0px)); overflow: hidden; }
+.kstage-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0 4px; }
+.kprog { display: flex; gap: 8px; }
+.kprog i { width: 18px; height: 18px; border-radius: 50%; background: var(--k-card); box-shadow: inset 0 0 0 3px var(--k-line); }
+.kprog i.on { background: var(--k-gold); box-shadow: none; }
+.kprog i.cur { box-shadow: inset 0 0 0 3px var(--k-gold); }
+.kfairy { position: relative; width: 74px; height: 74px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--k-card); box-shadow: 0 4px 0 var(--k-line); cursor: pointer; }
+.kfairy img { width: 100%; height: 100%; object-fit: contain; }
+.kfairy span { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.kfairy span svg { width: 18px; height: 18px; }
+.ktask { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 14px; padding: 6px 0 16px; }
+.kscene { width: 100%; max-width: 900px; display: grid; place-items: center; min-height: 0; flex: 1; }
+.kscene:empty { display: none; }
+.kopts { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3vw, 26px); }
+.kopt { min-width: clamp(96px, 24vw, 150px); min-height: clamp(96px, 24vw, 150px); padding: 10px; border: 0; border-radius: 28px; background: var(--k-card); box-shadow: 0 7px 0 var(--k-line), 0 14px 26px -14px rgba(75, 58, 107, .6); display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
+.kopts.tall .kopt { min-height: clamp(130px, 30vw, 200px); }
+.kopts.cards .kopt { min-width: clamp(100px, 27vw, 190px); }
+.kopt.right { background: #DDF6E6; box-shadow: 0 7px 0 #9BDDB4, 0 0 0 5px var(--k-good); animation: kpop .5s; }
+.kopt.wrong { animation: kshake .45s; }
+.kopt:disabled { opacity: .45; }
+.kopt.hint { box-shadow: 0 7px 0 var(--k-line), 0 0 0 6px var(--k-gold); animation: kpulse 1s ease-in-out infinite; }
+@keyframes kpop { 40% { transform: scale(1.12); } }
+@keyframes kshake { 20%, 60% { transform: translateX(-10px) rotate(-3deg); } 40%, 80% { transform: translateX(10px) rotate(3deg); } }
+
+.kdigit { font-family: var(--f-glyph); font-weight: 700; font-size: clamp(56px, 13vw, 96px); line-height: 1; color: var(--accent); }
+.kdigit.huge { font-size: clamp(110px, 28vw, 200px); }
+.kdigit.q { color: var(--k-soft); border: 4px dashed var(--k-line); border-radius: 20px; padding: 0 .18em; }
+.kdigit.q.hide { visibility: hidden; }
+.kletter { font-family: var(--f-glyph); font-weight: 700; font-size: clamp(64px, 16vw, 110px); line-height: 1; color: var(--accent); }
+.kletter.huge { font-size: clamp(130px, 32vw, 230px); }
+button.kletter { color: var(--accent); background: var(--k-card); border: 0; border-radius: 32px; padding: 10px 34px; box-shadow: 0 7px 0 var(--k-line); cursor: pointer; }
+.kemoji { font-family: var(--f-emoji); font-size: clamp(48px, 12vw, 72px); line-height: 1.1; }
+.kemoji.big { font-size: clamp(64px, 16vw, 100px); }
+
+.kobjs { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px 10px; max-width: 640px; }
+.kobj { position: relative; font-family: var(--f-emoji); font-size: clamp(46px, 11vw, 70px); line-height: 1.15; cursor: pointer; transition: transform .15s; }
+.kobjs.many .kobj { font-size: clamp(38px, 9vw, 58px); }
+.kobj[data-n] { transform: scale(.92); filter: saturate(.8); }
+.kcount { position: absolute; right: -6px; top: -4px; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 15px; background: var(--accent); color: #fff; font: 700 20px/30px var(--f-glyph); text-align: center; animation: kpop .3s; }
+.kdots { display: grid; grid-template-columns: repeat(5, auto); gap: 2px 4px; justify-content: center; }
+.kdots i { font-style: normal; font-family: var(--f-emoji); font-size: clamp(20px, 5vw, 32px); line-height: 1.15; }
+.krow, .keq { display: flex; align-items: flex-start; justify-content: center; gap: clamp(10px, 3vw, 24px); flex-wrap: wrap; }
+.kcol { display: grid; justify-items: center; align-content: start; gap: 10px; }
+.kdots i.c { width: clamp(12px, 3vw, 18px); height: clamp(12px, 3vw, 18px); margin: 2px; border-radius: 50%; background: var(--accent); opacity: .75; }
+.kop { font-family: var(--f-glyph); font-weight: 700; font-size: clamp(44px, 10vw, 72px); color: var(--k-soft); }
+.kgroups { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.kbox, .kbasket { background: rgba(255, 255, 255, .7); border: 4px dashed var(--k-line); border-radius: 28px; padding: 10px 14px; min-width: 110px; }
+.kgroups .kobjs { max-width: min(330px, 34vw); }
+.kgroups .kbox { min-width: 0; padding: 8px; }
+.kgroups .kobj { font-size: clamp(32px, 8.5vw, 64px); }
+.kjoin { display: grid; justify-items: center; gap: 10px; }
+.kbasket { min-width: 240px; }
+.kincoming { transition: opacity .4s; }
+.kobj.popin { animation: kfly .7s ease-out; }
+@keyframes kfly { from { transform: translateY(-90px) scale(.6); opacity: 0; } }
+.kchain { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+.kbead { width: clamp(54px, 12vw, 80px); height: clamp(54px, 12vw, 80px); border-radius: 50%; background: var(--k-card); box-shadow: 0 4px 0 var(--k-line); display: grid; place-items: center; font-family: var(--f-emoji); font-size: clamp(30px, 7vw, 46px); }
+.kbead.q { background: none; border: 4px dashed var(--k-soft); box-shadow: none; color: var(--k-soft); font: 700 34px var(--f-glyph); }
+.kmeet { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 5vw, 40px); flex-wrap: wrap; flex: 1; }
+.kpic { border: 0; background: var(--k-card); border-radius: 32px; padding: 18px 26px; box-shadow: 0 7px 0 var(--k-line); cursor: pointer; }
+.kpic .kemoji { font-size: clamp(80px, 20vw, 140px); }
+
+.kconnect, .ktrace { flex: 1; width: 100%; min-height: 0; display: grid; place-items: center; }
+.kconnect svg, .ktrace svg { width: min(92vw, 62vh); height: min(92vw, 62vh); background: rgba(255, 255, 255, .75); border-radius: 30px; box-shadow: 0 6px 0 var(--k-line); touch-action: none; }
+.ktrace svg { width: auto; height: min(64vh, 120vw); max-width: 94vw; }
+.kdot { cursor: pointer; }
+.kdot circle { fill: #fff; stroke: #7A4FD6; stroke-width: 1.6; }
+.kdot text { font: 700 8.5px var(--f-glyph); text-anchor: middle; fill: #4B3A6B; pointer-events: none; }
+.kdot.on circle { fill: var(--k-gold); stroke: #E0A100; }
+.kdot.wrong circle { fill: #FFD6DC; stroke: var(--k-bad); }
+#kConnFill { transition: opacity .8s; }
+.kg-guide { fill: none; stroke: #EDE4FF; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.kg-mid { fill: none; stroke: #C9B8F2; stroke-width: 1.2; stroke-dasharray: 2 4; }
+.kg-ink { fill: none; stroke: url(#kInk); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.kg-start { fill: var(--k-good); stroke: #fff; stroke-width: 2; }
+.kg-arrow { fill: none; stroke: var(--k-good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.kg-dust { fill: var(--k-gold); filter: drop-shadow(0 0 3px #FFE58A); }
+.ktrace svg.done { animation: kpop .6s; }
+
+/* ---------- result ---------- */
+.kresult { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.kbigstars { display: flex; gap: 8px; }
+.kbigstars .kstar { width: clamp(80px, 22vw, 120px); height: clamp(80px, 22vw, 120px); }
+.kbigstars .kstar.on { animation: kpop .5s; }
+.kgift { width: 170px; height: 170px; border: 0; background: none; padding: 0; cursor: pointer; }
+.kgift svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 10px rgba(75, 58, 107, .3)); }
+.kprize { position: relative; display: grid; place-items: center; }
+.kprize-img { width: min(230px, 56vw); animation: kreveal .8s cubic-bezier(.2, 1.6, .4, 1); filter: drop-shadow(0 10px 14px rgba(75, 58, 107, .35)); }
+@keyframes kreveal { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
+.kprize-ticket { position: absolute; right: -24px; bottom: 0; display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: 0 4px 0 var(--k-line); font-size: 26px; font-weight: 700; animation: kpop .6s .5s both; }
+.kprize-ticket svg { width: 38px; height: 38px; }
+.kactions { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.kactions[hidden], .kprize[hidden], .kgift[hidden] { display: none; }
+
+.ksparkle { position: fixed; z-index: 95; width: 12px; height: 12px; margin: -6px; border-radius: 50%; pointer-events: none; animation: ksparkle .85s ease-out forwards; }
+@keyframes ksparkle { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+/* ---------- sticker book ---------- */
+.ktabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.ktab { width: 86px; height: 58px; border: 0; border-radius: 16px; background-size: cover; background-position: center; box-shadow: 0 4px 0 var(--k-line); cursor: pointer; opacity: .7; }
+.ktab.on { opacity: 1; box-shadow: 0 0 0 4px var(--accent), 0 4px 0 var(--k-line); }
+.ktab.grid { background: var(--k-card); display: grid; place-items: center; color: var(--accent); }
+.ktab.grid svg { width: 30px; height: 30px; }
+.kboard { position: relative; aspect-ratio: 3 / 2; max-height: 56vh; margin: 0 auto; border-radius: 26px; background-size: cover; background-position: center; overflow: hidden; box-shadow: 0 6px 0 var(--k-line); touch-action: none; }
+.kplaced { position: absolute; transform: translate(-50%, -50%); cursor: grab; touch-action: none; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .18)); }
+.kplaced.sel { outline: 3px dashed rgba(255, 255, 255, .95); outline-offset: 2px; border-radius: 12px; }
+.kboard-tools { display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; visibility: hidden; }
+.kboard-tools.on { visibility: visible; }
+.ktray { display: flex; gap: 10px; overflow-x: auto; padding: 10px 4px 14px; margin-top: 4px; scroll-snap-type: x mandatory; }
+.ktray-st { flex: none; width: 84px; height: 84px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .8); box-shadow: 0 4px 0 var(--k-line); padding: 6px; cursor: pointer; scroll-snap-align: start; }
+.ktray-st img { width: 100%; height: 100%; object-fit: contain; }
+.ktray .speak { position: static; }
+.kcollection { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.kst { position: relative; aspect-ratio: 1; border: 0; border-radius: 22px; background: rgba(255, 255, 255, .7); box-shadow: 0 4px 0 var(--k-line); padding: 8px; cursor: pointer; }
+.kst img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) opacity(.12); }
+.kst.own img { filter: none; }
+.kst b { position: absolute; right: 6px; bottom: 6px; min-width: 28px; height: 28px; border-radius: 14px; background: var(--accent); color: #fff; font: 700 17px/28px var(--f-glyph); }
+
+/* ---------- painting by numbers ---------- */
+.kgallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.kpaint-card { position: relative; aspect-ratio: 1; border: 0; border-radius: 26px; background: var(--k-card); box-shadow: 0 6px 0 var(--k-line); padding: 10px; cursor: pointer; }
+.kpaint-card > svg { width: 100%; height: 100%; }
+.kpaint-card.open { box-shadow: 0 0 0 4px var(--k-gold), 0 6px 0 var(--k-line); }
+.nope { animation: kshake .45s; }
+.game-stage.kpaint-stage { background: linear-gradient(170deg, var(--k-bg1), var(--k-bg2)); padding-left: 12px; padding-right: 12px; }
+.kpaint { flex: 1; min-height: 0; display: grid; place-items: center; }
+.kpaint svg { width: min(94vw, 64vh); height: min(94vw, 64vh); background: #fff; border-radius: 26px; box-shadow: 0 6px 0 var(--k-line); touch-action: manipulation; }
+.kpic-svg .kreg { stroke: #5B4A7A; stroke-width: 1.4; stroke-linejoin: round; cursor: pointer; transition: fill .35s; }
+.kpic-svg .klabel { font-family: var(--f-glyph); font-weight: 700; fill: #7D6CA0; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.kpic-svg .klabel.flash { animation: kflash .9s; }
+@keyframes kflash { 30%, 70% { fill: var(--k-bad); font-size: 1.5em; } }
+.kpalette { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 12px 0 16px; }
+.kcolor { width: 66px; height: 66px; border-radius: 50%; border: 0; background: var(--c); box-shadow: 0 5px 0 rgba(0, 0, 0, .15); display: grid; place-items: center; cursor: pointer; }
+.kcolor span { width: 38px; height: 38px; border-radius: 50%; background: #fff; font: 700 26px/38px var(--f-glyph); color: var(--k-ink); }
+.kcolor.on { box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--k-ink); transform: scale(1.08); }
+.kcolor.used { opacity: .35; }
+
+/* ---------- dress up ---------- */
+.kdress-view { display: grid; place-items: center; background: rgba(255, 255, 255, .55); border-radius: 30px; padding: 8px; }
+.kdress-view svg { width: min(92vw, 50vh); height: min(92vw, 50vh); }
+.kslots { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+.kslot { width: 64px; height: 64px; border-radius: 20px; border: 0; background: var(--k-card); box-shadow: 0 4px 0 var(--k-line); display: grid; place-items: center; cursor: pointer; padding: 8px; }
+.kslot svg { width: 100%; height: 100%; }
+.kslot.on { box-shadow: 0 0 0 4px var(--accent), 0 4px 0 var(--k-line); }
+.kitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; }
+.kitem { position: relative; aspect-ratio: 1; border: 0; border-radius: 20px; background: var(--k-card); box-shadow: 0 4px 0 var(--k-line); padding: 8px; cursor: pointer; display: grid; place-items: center; }
+.kitem svg { width: 100%; height: 100%; }
+.kitem.on { box-shadow: 0 0 0 4px var(--k-good), 0 4px 0 var(--k-line); }
+.kitem.locked > svg:first-child { opacity: .25; }
+.klock { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; color: var(--k-soft); font: 700 18px var(--f-glyph); }
+.klock svg { width: 26px; height: 26px; }

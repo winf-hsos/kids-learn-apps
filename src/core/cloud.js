@@ -234,12 +234,13 @@ const Cloud = (() => {
     modal(`<h2>Spielzeit für heute ist um</h2><p>Mama und Papa haben die Spielzeit in den Lernapps begrenzt. Morgen kannst du wieder spielen.</p>`);
     return false;
   }
-  let gameStart = 0, gameId = '';
-  function gameStarted(id) { gameStart = Date.now(); gameId = id; }
+  let gameStart = 0, gameId = '', gameName = '';
+  // name: for games outside the arcade (e.g. painting in the Kita shell).
+  function gameStarted(id, name = '') { gameStart = Date.now(); gameId = id; gameName = name; }
   function gameEnded() {
     if (!gameStart) return;
     const sec = Math.round((Date.now() - gameStart) / 1000); gameStart = 0;
-    if (sec >= 3) event('game', { id: gameId, name: (GAMES.find(g => g.id === gameId) || {}).name || gameId, sec });
+    if (sec >= 3) event('game', { id: gameId, name: gameName || (GAMES.find(g => g.id === gameId) || {}).name || gameId, sec });
   }
   function showLock() {
     if ($('#cloudLock')) return;

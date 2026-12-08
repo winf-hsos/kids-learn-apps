@@ -96,6 +96,10 @@ def build_app(app: dict) -> None:
     parts += [read(folder / f) for f in m["scripts"]]
     parts += [read(CORE / f) for f in CORE_AFTER]
     css = read(CORE / "core.css")
+    # A module may bring its own styles (src/core/modules/<name>.css), before the app's own.
+    for name in m.get("modules", []):
+        if (CORE / "modules" / f"{name}.css").exists():
+            css += "\n" + read(CORE / "modules" / f"{name}.css")
     if (folder / "styles.css").exists():
         css += "\n" + read(folder / "styles.css")
     body = read(CORE / "shell.html")

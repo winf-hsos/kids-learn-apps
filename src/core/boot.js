@@ -3,6 +3,7 @@
 function boot() {
   document.documentElement.lang = 'de';
   touchDaily(); save();
+  if (APP.shell && APP.shell.boot) return APP.shell.boot();
   render();
   if (!state.seenIntro && !Cloud.parentMode) {
     state.seenIntro = true; save();
