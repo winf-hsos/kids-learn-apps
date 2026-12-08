@@ -103,7 +103,8 @@ Object.assign(KITA_TASKS, {
     const type = pick(lv.types || ['AB']);
     const syms = shuffle(APP.patternSymbols || ['🌸', '⭐', '🦋', '🍓', '💎', '🌙', '🍄', '💗']);
     const unit = [...type].map(ch => syms[ch.charCodeAt(0) - 65]);
-    const len = Math.max(7, unit.length * 3);
+    // One row only: a wrapped chain would put the gap on a line of its own.
+    const len = unit.length > 2 ? 8 : 7;
     const seq = Array.from({ length: len }, (_, i) => unit[i % unit.length]);
     const gapAt = lv.gap ? kRand(unit.length, len - 2) : len - 1;
     const answer = seq[gapAt];
@@ -112,7 +113,7 @@ Object.assign(KITA_TASKS, {
     const opts = shuffle([answer, ...others.slice(0, 1), extra].slice(0, 3));
     return {
       id: type + unit.join('') + gapAt, label: `Muster ${type}${lv.gap ? ' (Lücke)' : ''}`, say: lv.gap ? 'pattern-gap' : 'pattern',
-      scene: `<div class="kchain">${seq.map((s, i) => i === gapAt ? '<span class="kbead q">?</span>' : `<span class="kbead">${s}</span>`).join('')}</div>`,
+      scene: `<div class="kchain" style="--n:${len}">${seq.map((s, i) => i === gapAt ? '<span class="kbead q">?</span>' : `<span class="kbead">${s}</span>`).join('')}</div>`,
       options: opts.map(s => ({ html: `<span class="kemoji">${s}</span>`, ok: s === answer, label: s })),
       solve: lv.gap ? 'pattern-gap' : 'pattern',
     };
